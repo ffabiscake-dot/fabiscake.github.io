@@ -17,7 +17,7 @@
 import { db, collection, doc, onSnapshot } from "./firebase-public.js";
 import { isHiddenProduct, sortProducts } from "./products-model.js";
 
-const CACHE_KEY = "fabiscake_products_cache_v7"; // app.js usa la misma clave
+const CACHE_KEY = "fabiscake_products_cache_v8"; // app.js usa la misma clave
 const REFRESH_BROADCAST_KEY = "fabiscake_sync_refresh";
 const BROADCAST_CHANNEL_NAME = "fabiscake_products_sync";
 
@@ -38,7 +38,7 @@ function mapDoc(docSnap) {
     currency: ["CUP", "USD", "EUR"].includes(d.currency) ? d.currency : "CUP",
     unit: d.unidad || "unidad",
     unit_label: d.unidadEtiqueta || null,
-    img: d.imagenPrincipal || "",
+    img: d.imagenPrincipal || d.imagen || d.img || d.image || "",
     icon: d.icono || "🎂",
     cat: d.categoria || "cakes",
     imagenes: Array.isArray(d.imagenes) ? d.imagenes : [],
