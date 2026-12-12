@@ -1084,3 +1084,165 @@ a, button { -webkit-tap-highlight-color: transparent; }
  .pd-sections{padding:0 14px 20px}.pd-related{padding:0 14px 24px}.pd-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){.product-detail,.pd-main-image{scroll-behavior:auto;transition:none}}
+
+
+/* ============================================================
+   TARJETAS DE PRODUCTO — referencia visual y mobile-first
+   ============================================================ */
+#catalogo .card {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #eee7e8;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(40, 15, 22, .08);
+  text-align: left;
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+}
+#catalogo .card-media {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #fff;
+  overflow: hidden;
+}
+#catalogo .card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#catalogo .card-body {
+  min-width: 0;
+  padding: 14px 16px 16px;
+  gap: 7px;
+  text-align: left;
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+}
+#catalogo .card-body h3 {
+  margin: 0;
+  color: #30262a;
+  font: 700 16px/1.35 Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  text-align: left;
+}
+#catalogo .card-body p {
+  margin: 0;
+  color: #777176;
+  font: 400 13px/1.5 Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  text-align: left;
+}
+#catalogo .price-row {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+#catalogo .price {
+  min-width: 0;
+  color: #30262a;
+  font: 800 18px/1.2 Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  white-space: nowrap;
+}
+#catalogo .price small {
+  font: 500 11px/1.2 Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  white-space: nowrap;
+}
+#catalogo .qty-add {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+#catalogo .qty-input {
+  width: 44px;
+  min-width: 0;
+  height: 40px;
+  padding: 6px 3px;
+  border: 1px solid #e7dadd;
+  border-radius: 10px;
+  background: #fff;
+  color: #30262a;
+  font: 600 13px Inter, "Segoe UI", Roboto, Arial, sans-serif;
+}
+#catalogo .add-btn {
+  min-width: 0;
+  min-height: 42px;
+  width: auto;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 13px 7px 8px;
+  border: 1px solid #8f001b;
+  border-radius: 999px;
+  background: #8f001b;
+  color: #fff;
+  font: 700 12px/1 Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(143, 0, 27, .16);
+}
+#catalogo .add-btn .add-plus {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.16);
+  color: #fff;
+}
+#catalogo .add-btn .add-plus svg { width: 15px; height: 15px; }
+#catalogo .add-btn:hover,
+#catalogo .add-btn:focus-visible {
+  background: #700016;
+  border-color: #700016;
+  color: #fff;
+}
+#catalogo .add-btn:focus-visible,
+#catalogo .qty-input:focus-visible {
+  outline: 3px solid rgba(143, 0, 27, .24);
+  outline-offset: 2px;
+}
+#catalogo .quote-btn {
+  flex: 0 0 auto;
+  min-height: 42px;
+  background: #8f001b;
+  border-color: #8f001b;
+  color: #fff;
+}
+#catalogo .quote-btn:hover { background: #700016; color: #fff; }
+
+@media (min-width: 861px) {
+  #catalogo .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 641px) and (max-width: 860px) {
+  #catalogo .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  #catalogo .grid {
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  #catalogo .card-body { padding: 14px 15px 16px; }
+  #catalogo .card-body h3 { font-size: 16px; }
+  #catalogo .card-body p { font-size: 13px; }
+  #catalogo .price-row { gap: 7px; }
+}
+@media (max-width: 360px) {
+  #catalogo .card-body { padding-inline: 12px; }
+  #catalogo .price { font-size: 16px; }
+  #catalogo .price small { font-size: 10px; }
+  #catalogo .qty-input { width: 38px; height: 38px; }
+  #catalogo .add-btn { min-height: 40px; gap: 5px; padding: 6px 9px 6px 6px; font-size: 11px; }
+  #catalogo .add-btn .add-plus { width: 24px; height: 24px; flex-basis: 24px; }
+}
