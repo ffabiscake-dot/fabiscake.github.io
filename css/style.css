@@ -1246,3 +1246,135 @@ a, button { -webkit-tap-highlight-color: transparent; }
   #catalogo .add-btn { min-height: 40px; gap: 5px; padding: 6px 9px 6px 6px; font-size: 11px; }
   #catalogo .add-btn .add-plus { width: 24px; height: 24px; flex-basis: 24px; }
 }
+
+
+/* ============================================================
+   TARJETAS DE CATÁLOGO — alturas uniformes y footer alineado
+   ============================================================ */
+#catalogo .grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 28px 22px;
+}
+#catalogo .card {
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  text-align: left;
+}
+#catalogo .card-media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  flex: 0 0 auto;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 17px 17px 0 0;
+}
+#catalogo .card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#catalogo .card-body {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 16px 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+#catalogo .card-body h3 {
+  margin: 4px 0 0;
+  text-align: left;
+}
+#catalogo .card-body .card-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  min-height: 0;
+  margin: 0;
+  color: #777176;
+  text-align: left;
+  line-height: 1.5;
+}
+#catalogo .card-footer {
+  width: 100%;
+  min-width: 0;
+  margin-top: auto;
+  padding: 12px 16px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+#catalogo .card-footer .price {
+  min-width: 0;
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  color: #30262a;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+#catalogo .card-footer .price small {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  color: #9a9295;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#catalogo .card-footer .price.quote {
+  font-size: 12px;
+}
+#catalogo .card-footer .qty-add {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+#catalogo .card-footer .add-btn,
+#catalogo .card-footer .quote-btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  #catalogo .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  #catalogo .grid {
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  #catalogo .card-body { padding: 16px 16px 10px; }
+  #catalogo .card-footer { padding: 12px 16px 16px; }
+}
+@media (max-width: 380px) {
+  #catalogo .card-footer { gap: 6px; padding-inline: 12px; }
+  #catalogo .card-footer .price { font-size: 16px; }
+  #catalogo .card-footer .price small { font-size: 10px; }
+  #catalogo .card-footer .qty-input { width: 38px; }
+  #catalogo .card-footer .add-btn { padding-inline: 8px; font-size: 11px; }
+}
