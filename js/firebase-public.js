@@ -15,4 +15,4 @@ import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
-export { collection, onSnapshot };
+export { collection, doc, onSnapshot };
