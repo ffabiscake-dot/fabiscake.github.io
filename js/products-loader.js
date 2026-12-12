@@ -157,7 +157,7 @@ window.fabiscakeBroadcastRefresh = function () {
 };
 
 
-// Configuración pública de moneda: precios en Firestore siguen siendo CUP.
+// Configuración pública de moneda: conserva tasas y moneda predeterminada para productos nuevos.
 onSnapshot(doc(db, "settings", "currency"), (snapshot) => {
   const settings = snapshot.exists() ? snapshot.data() : { displayCurrency: "CUP", usdRate: 0, eurRate: 0 };
   window.dispatchEvent(new CustomEvent("currency:ready", { detail: settings }));
