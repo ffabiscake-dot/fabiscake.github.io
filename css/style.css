@@ -1378,3 +1378,29 @@ a, button { -webkit-tap-highlight-color: transparent; }
   #catalogo .card-footer .qty-input { width: 38px; }
   #catalogo .card-footer .add-btn { padding-inline: 8px; font-size: 11px; }
 }
+
+
+/* ============================================================
+   TARJETAS — precio completo sin competir con los controles
+   ============================================================ */
+#catalogo .card-footer {
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 10px;
+}
+#catalogo .card-footer > .price {
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#catalogo .card-footer > .qty-add {
+  width: 100%;
+  flex: 0 0 100%;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+#catalogo .card-footer > .quote-btn {
+  margin-left: auto;
+}
