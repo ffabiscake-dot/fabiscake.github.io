@@ -134,7 +134,7 @@ function renderGrid(){
       ? `<div class="card-media" role="img" aria-label="${name}"><img src="${imgSrc}" alt="${name}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;"></div>`
       : `<div class="card-media">${esc(p.icon)}</div>`;
     if(p.unit === 'cotizar'){
-      return `<div class="card">
+      return `<div class="card" data-product-row="${esc(p.row)}" tabindex="0" role="group" aria-label="Ver ficha de ${name}">
         ${media}
         <div class="card-body">
           <h3>${name}</h3>
@@ -158,7 +158,7 @@ function renderGrid(){
            <button type="button" class="add-btn" onclick="addToCart('${p.row}')"><span class="add-plus" aria-hidden="true">${cartIcon}</span><span class="add-label">Agregar</span></button>
          </div>`
       : `<button type="button" class="add-btn" onclick="addToCart('${p.row}')"><span class="add-plus" aria-hidden="true">${cartIcon}</span><span class="add-label">Agregar</span></button>`;
-    return `<div class="card">
+    return `<div class="card" data-product-row="${esc(p.row)}" tabindex="0" role="group" aria-label="Ver ficha de ${name}">
       ${media}
       <div class="card-body">
         <h3>${name}</h3>
@@ -191,11 +191,11 @@ function renderServices(){
 }
 
 /* ===================== CARRITO ===================== */
-function addToCart(row){
+function addToCart(row, explicitQty){
   const p = (window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
   if(!p || p.estado === 'Agotado') return;
-  let qtyToAdd = 1;
-  if(p.unit === 'unidad'){
+  let qtyToAdd = Number.isFinite(Number(explicitQty)) && Number(explicitQty) > 0 ? Math.floor(Number(explicitQty)) : 1;
+  if(explicitQty == null && p.unit === 'unidad'){
     const input = document.getElementById(`qtyinput-${row}`);
     if(input){
       qtyToAdd = parseInt(input.value, 10);
