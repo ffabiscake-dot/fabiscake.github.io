@@ -46,7 +46,7 @@
     <section class="currency-panel" aria-labelledby="currency-title">
       <div class="currency-panel-heading"><div><h2 id="currency-title">Monedas y conversión</h2><p>Los precios originales permanecen guardados en CUP. Aquí eliges cómo se muestran en la tienda.</p></div></div>
       <div class="currency-fields">
-        <div><label for="currency-display">Moneda de visualización</label><select id="currency-display" class="input"><option value="CUP">CUP · Peso cubano</option><option value="USD">USD · Dólar estadounidense</option><option value="EUR">EUR · Euro</option></select></div>
+        <div><label for="currency-display">Moneda predeterminada para productos nuevos</label><select id="currency-display" class="input"><option value="CUP">CUP · Peso cubano</option><option value="USD">USD · Dólar estadounidense</option><option value="EUR">EUR · Euro</option></select></div>
         <div><label for="currency-usd-rate">1 USD equivale a (CUP)</label><input id="currency-usd-rate" class="input" type="number" min="0.000001" step="any" placeholder="Ej. 970"></div>
         <div><label for="currency-eur-rate">1 EUR equivale a (CUP)</label><input id="currency-eur-rate" class="input" type="number" min="0.000001" step="any" placeholder="Ej. 1050"></div>
       </div>
@@ -108,12 +108,21 @@
 
       <div class="form-row">
         <div class="form-col">
-          <label for="f-precio">Precio (CUP)</label>
+          <label for="f-precio">Precio</label>
           <input type="number" id="f-precio" class="input" min="0" step="0.01" required>
         </div>
         <div class="form-col">
-          <label for="f-categoria">Categoría</label>
-          <select id="f-categoria" class="input" required>
+          <label for="f-currency">Moneda del producto</label>
+          <select id="f-currency" class="input" required>
+            <option value="CUP">CUP · Peso cubano</option>
+            <option value="USD">USD · Dólar estadounidense</option>
+            <option value="EUR">EUR · Euro</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="f-categoria">Categoría</label>
+      <select id="f-categoria" class="input" required>
             <option value="cakes">Cakes personalizados</option>
             <option value="postres">Postres y bufet</option>
             <option value="ramos">Ramos de rosas</option>
@@ -125,9 +134,7 @@
             <option value="nina">Regalos niña</option>
             <option value="combos_alimentos">Combos de alimentos y bebidas</option>
             <option value="combos_cumple">Combos para cumpleaños</option>
-          </select>
-        </div>
-      </div>
+      </select>
 
       <div class="form-row">
         <div class="form-col">
