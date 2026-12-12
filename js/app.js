@@ -191,11 +191,11 @@ function renderServices(){
 }
 
 /* ===================== CARRITO ===================== */
-function addToCart(row){
+function addToCart(row, explicitQty){
   const p = (window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
   if(!p || p.estado === 'Agotado') return;
-  let qtyToAdd = 1;
-  if(p.unit === 'unidad'){
+  let qtyToAdd = Number.isFinite(Number(explicitQty)) && Number(explicitQty) > 0 ? Math.floor(Number(explicitQty)) : 1;
+  if(explicitQty == null && p.unit === 'unidad'){
     const input = document.getElementById(`qtyinput-${row}`);
     if(input){
       qtyToAdd = parseInt(input.value, 10);
