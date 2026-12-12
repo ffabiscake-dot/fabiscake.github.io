@@ -35,6 +35,7 @@ function mapDoc(docSnap) {
     name: d.nombre || "",
     desc: d.descripcion || "",
     price: Number(d.precio) || 0,
+    currency: ["CUP", "USD", "EUR"].includes(d.currency) ? d.currency : "CUP",
     unit: d.unidad || "unidad",
     unit_label: d.unidadEtiqueta || null,
     img: d.imagenPrincipal || "",
