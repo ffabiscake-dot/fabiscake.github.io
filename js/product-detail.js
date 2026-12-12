@@ -41,8 +41,8 @@
   if(images.length){setImage(0);$("pdThumbs").innerHTML=images.map((src,i)=>'<button class="pd-thumb" type="button" data-index="'+i+'" aria-label="Ver fotografía '+(i+1)+'" aria-pressed="'+(i===0)+'"><img src="'+esc(src)+'" alt="" loading="lazy"></button>').join("")}else{$("pdMain").innerHTML='<div aria-label="Sin fotografía">🎂</div>';$("pdThumbs").innerHTML=""}
   $("pdQty").textContent=qty;const fav=getFavs().includes(String(p.row));$("pdFav").textContent=fav?"♥ En favoritos":"♡ Añadir a favoritos";
   $("pdAdd").disabled=$("pdBuy").disabled=sold;$("pdAdd").textContent=sold?"Producto agotado":"Agregar al carrito";
+   const related=(window.PRODUCTS||[]).filter(x=>String(x.row)!==String(p.row)&&(x.cat===p.cat||Array.isArray(x.cat)&&x.cat.includes(p.cat))).slice(0,4);
    $("pdRelated").innerHTML=related.map(x=>'<button type="button" class="pd-related-card" data-related="'+esc(x.row)+'">' +(x.img?'<img src="'+esc(toImg(x.img))+'" alt="" loading="lazy">':'<span>🎂</span>')+'<strong>'+esc(x.name)+'</strong><span>'+(x.unit==="cotizar"?"Consultar":formatPrice(x.price,x.currency||"CUP"))+'</span></button>').join("");
-  $("pdRelated").innerHTML=related.map(x=>'<button type="button" class="pd-related-card" data-related="'+esc(x.row)+'">'+(x.img?'<img src="'+esc(toImg(x.img))+'" alt="" loading="lazy">':'<span>🎂</span>')+'<strong>'+esc(x.name)+'</strong><span>'+(x.unit==="cotizar"?"Consultar":"$"+money(x.price))+'</span></button>').join("");
   $("pdRelatedWrap").hidden=!related.length;
   modal.hidden=false;document.body.style.overflow="hidden";$("pdAdd").focus();
  }
