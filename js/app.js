@@ -134,7 +134,7 @@ function renderGrid(){
       ? `<div class="card-media" role="img" aria-label="${name}"><img src="${imgSrc}" alt="${name}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;"></div>`
       : `<div class="card-media">${esc(p.icon)}</div>`;
     if(p.unit === 'cotizar'){
-      return `<div class="card product-card-open" data-product-row="${esc(p.row)}" tabindex="0" role="group" aria-label="Ver detalles de ${name}">
+      return `<div class="card">
         ${media}
         <div class="card-body">
           <h3>${name}</h3>
@@ -158,7 +158,7 @@ function renderGrid(){
            <button type="button" class="add-btn" onclick="addToCart('${p.row}')"><span class="add-plus" aria-hidden="true">${cartIcon}</span><span class="add-label">Agregar</span></button>
          </div>`
       : `<button type="button" class="add-btn" onclick="addToCart('${p.row}')"><span class="add-plus" aria-hidden="true">${cartIcon}</span><span class="add-label">Agregar</span></button>`;
-    return `<div class="card product-card-open" data-product-row="${esc(p.row)}" tabindex="0" role="group" aria-label="Ver detalles de ${name}">
+    return `<div class="card">
       ${media}
       <div class="card-body">
         <h3>${name}</h3>
