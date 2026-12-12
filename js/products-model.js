@@ -102,6 +102,7 @@ export function validateProduct(raw) {
     nombre,
     descripcion: typeof p.descripcion === "string" ? p.descripcion.trim() : "",
     precio: isFinite(precio) && precio >= 0 ? precio : 0,
+    currency: ["CUP", "USD", "EUR"].includes(p.currency) ? p.currency : "CUP",
     categoria,
     unidad,
     unidadEtiqueta: typeof p.unidadEtiqueta === "string" ? p.unidadEtiqueta.trim() : "",
@@ -126,7 +127,7 @@ export function validateProduct(raw) {
 // Acciones: add | update | unchanged | skip-dup | error
 // ------------------------------------------------------------
 const CONTENT_FIELDS = [
-  "nombre", "descripcion", "precio", "categoria", "unidad", "unidadEtiqueta",
+  "nombre", "descripcion", "precio", "currency", "categoria", "unidad", "unidadEtiqueta",
   "icono", "estado", "destacado", "imagenPrincipal", "imagenes"
 ];
 

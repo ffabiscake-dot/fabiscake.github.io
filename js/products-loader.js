@@ -35,6 +35,7 @@ function mapDoc(docSnap) {
     name: d.nombre || "",
     desc: d.descripcion || "",
     price: Number(d.precio) || 0,
+    currency: ["CUP", "USD", "EUR"].includes(d.currency) ? d.currency : "CUP",
     unit: d.unidad || "unidad",
     unit_label: d.unidadEtiqueta || null,
     img: d.imagenPrincipal || "",
@@ -156,7 +157,7 @@ window.fabiscakeBroadcastRefresh = function () {
 };
 
 
-// Configuración pública de moneda: precios en Firestore siguen siendo CUP.
+// Configuración pública de moneda: conserva tasas y moneda predeterminada para productos nuevos.
 onSnapshot(doc(db, "settings", "currency"), (snapshot) => {
   const settings = snapshot.exists() ? snapshot.data() : { displayCurrency: "CUP", usdRate: 0, eurRate: 0 };
   window.dispatchEvent(new CustomEvent("currency:ready", { detail: settings }));

@@ -2,7 +2,8 @@
 (() => {
  "use strict";
  const grid=document.getElementById("productGrid"); if(!grid)return;
- const money=n=>Number(n||0).toLocaleString("es");
+  const money=n=>Number(n||0).toLocaleString("es",{maximumFractionDigits:2});
+  const formatPrice=(n,currency="CUP")=>{const value=Number(n||0).toLocaleString("es",{minimumFractionDigits:currency==="CUP"?0:2,maximumFractionDigits:2});return currency==="USD"?"$"+value:currency==="EUR"?value+" €":value+" CUP";};
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const toImg=s=>typeof window.toWebP==="function"?window.toWebP(s):s;
  const favKey="fc_product_favorites_v1";
@@ -33,15 +34,15 @@
   $("pdSpecs").textContent=[p.caracteristicas,p.especificaciones].filter(Boolean).join("\n")||"Consulta las características disponibles por WhatsApp.";
   $("pdPresentation").textContent=[p.unit_label||p.unidadEtiqueta||p.unit||"Presentación por pedido",p.estado||"Disponible",Number.isFinite(Number(p.stock))?"Existencias: "+p.stock:null].filter(Boolean).join(" · ");
   const price=Number(p.price)||0,old=Number(p.precioAnterior||p.old_price)||0,discount=old>price&&old>0?Math.round((old-price)/old*100):0;
-  $("pdPrice").innerHTML='<strong class="pd-price">'+(p.unit==="cotizar"?"Precio a cotizar":"$"+money(price)+(p.unit==="unidad"?" / "+esc(p.unit_label||"unidad"):" CUP"))+'</strong>'+(discount?'<del class="pd-old-price">$'+money(old)+'</del><span class="pd-discount">-'+discount+'%</span>':"");
+   $("pdPrice").innerHTML='<strong class="pd-price">'+(p.unit==="cotizar"?"Precio a cotizar":formatPrice(price,p.currency||"CUP")+(p.unit==="unidad"?" / "+esc(p.unit_label||"unidad"):""))+'</strong>'+(discount?'<del class="pd-old-price">'+formatPrice(old,p.currency||"CUP")+'</del><span class="pd-discount">-'+discount+'%</span>':"");
   const stock=Number.isFinite(Number(p.stock))?Number(p.stock):null,sold=p.estado==="Agotado"||stock===0;
   $("pdStock").textContent=sold?"Agotado":stock!==null?"Disponible · Existencias: "+stock:"Disponible";$("pdStock").className="pd-stock"+(sold?" out":"");
   images=[p.img,...(Array.isArray(p.imagenes)?p.imagenes:[])].filter(Boolean).map(toImg);
   if(images.length){setImage(0);$("pdThumbs").innerHTML=images.map((src,i)=>'<button class="pd-thumb" type="button" data-index="'+i+'" aria-label="Ver fotografía '+(i+1)+'" aria-pressed="'+(i===0)+'"><img src="'+esc(src)+'" alt="" loading="lazy"></button>').join("")}else{$("pdMain").innerHTML='<div aria-label="Sin fotografía">🎂</div>';$("pdThumbs").innerHTML=""}
   $("pdQty").textContent=qty;const fav=getFavs().includes(String(p.row));$("pdFav").textContent=fav?"♥ En favoritos":"♡ Añadir a favoritos";
   $("pdAdd").disabled=$("pdBuy").disabled=sold;$("pdAdd").textContent=sold?"Producto agotado":"Agregar al carrito";
-  const related=(window.PRODUCTS||[]).filter(x=>String(x.row)!==String(p.row)&&(x.cat===p.cat||Array.isArray(x.cat)&&x.cat.includes(p.cat))).slice(0,4);
-  $("pdRelated").innerHTML=related.map(x=>'<button type="button" class="pd-related-card" data-related="'+esc(x.row)+'">'+(x.img?'<img src="'+esc(toImg(x.img))+'" alt="" loading="lazy">':'<span>🎂</span>')+'<strong>'+esc(x.name)+'</strong><span>'+(x.unit==="cotizar"?"Consultar":"$"+money(x.price))+'</span></button>').join("");
+   const related=(window.PRODUCTS||[]).filter(x=>String(x.row)!==String(p.row)&&(x.cat===p.cat||Array.isArray(x.cat)&&x.cat.includes(p.cat))).slice(0,4);
+   $("pdRelated").innerHTML=related.map(x=>'<button type="button" class="pd-related-card" data-related="'+esc(x.row)+'">' +(x.img?'<img src="'+esc(toImg(x.img))+'" alt="" loading="lazy">':'<span>🎂</span>')+'<strong>'+esc(x.name)+'</strong><span>'+(x.unit==="cotizar"?"Consultar":formatPrice(x.price,x.currency||"CUP"))+'</span></button>').join("");
   $("pdRelatedWrap").hidden=!related.length;
   modal.hidden=false;document.body.style.overflow="hidden";$("pdAdd").focus();
  }
