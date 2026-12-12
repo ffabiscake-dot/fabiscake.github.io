@@ -163,12 +163,12 @@ function renderGrid(){
     const cartIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
     const addControl = soldOut
       ? `<button type="button" class="add-btn" disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed"><span class="add-label">Agotado</span></button>`
-      : p.unit === 'unidad'
-      ? `<div class="qty-add">
-           <input type="number" min="1" value="1" id="qtyinput-${p.row}" class="qty-input" aria-label="Cantidad">
+      : `<div class="qty-add" aria-label="Seleccionar cantidad">
+           <button type="button" class="qty-step" onclick="changeCatalogQty('${p.row}', -1)" aria-label="Restar una unidad">−</button>
+           <input type="number" min="1" step="1" value="1" id="qtyinput-${p.row}" class="qty-input" aria-label="Cantidad de ${name}">
+           <button type="button" class="qty-step" onclick="changeCatalogQty('${p.row}', 1)" aria-label="Sumar una unidad">+</button>
            <button type="button" class="add-btn" onclick="addToCart('${p.row}')"><span class="add-plus" aria-hidden="true">${cartIcon}</span><span class="add-label">Agregar</span></button>
-         </div>`
-      : `<button type="button" class="add-btn" onclick="addToCart('${p.row}')"><span class="add-plus" aria-hidden="true">${cartIcon}</span><span class="add-label">Agregar</span></button>`;
+         </div>`;
     return `<div class="card" data-product-row="${esc(p.row)}" tabindex="0" role="group" aria-label="Ver ficha de ${name}">
       ${media}
       <div class="card-body">
@@ -202,11 +202,17 @@ function renderServices(){
 }
 
 /* ===================== CARRITO ===================== */
+function changeCatalogQty(row, delta){
+  const input = document.getElementById(`qtyinput-${row}`);
+  if(!input) return;
+  const current = Math.max(1, parseInt(input.value, 10) || 1);
+  input.value = Math.max(1, current + delta);
+}
 function addToCart(row, explicitQty){
   const p = (window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
   if(!p || p.estado === 'Agotado') return;
   let qtyToAdd = Number.isFinite(Number(explicitQty)) && Number(explicitQty) > 0 ? Math.floor(Number(explicitQty)) : 1;
-  if(explicitQty == null && p.unit === 'unidad'){
+  if(explicitQty == null){
     const input = document.getElementById(`qtyinput-${row}`);
     if(input){
       qtyToAdd = parseInt(input.value, 10);

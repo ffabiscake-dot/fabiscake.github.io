@@ -1404,3 +1404,57 @@ a, button { -webkit-tap-highlight-color: transparent; }
 #catalogo .card-footer > .quote-btn {
   margin-left: auto;
 }
+
+
+/* Selector de cantidad simple para las tarjetas del catálogo */
+#catalogo .card-footer .qty-add {
+  width: 100%;
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+#catalogo .card-footer .qty-step {
+  width: 36px;
+  height: 40px;
+  flex: 0 0 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ead5da;
+  border-radius: 10px;
+  background: #fff;
+  color: #8f001b;
+  font: 700 21px/1 Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#catalogo .card-footer .qty-step:hover,
+#catalogo .card-footer .qty-step:focus-visible {
+  background: #fff1f4;
+  border-color: #c98f9b;
+}
+#catalogo .card-footer .qty-input {
+  width: 42px;
+  height: 40px;
+  flex: 0 0 42px;
+  padding: 4px 2px;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+#catalogo .card-footer .qty-input::-webkit-inner-spin-button,
+#catalogo .card-footer .qty-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+#catalogo .card-footer .qty-add .add-btn {
+  margin-left: 2px;
+}
+@media (max-width: 380px) {
+  #catalogo .card-footer .qty-step { width: 32px; flex-basis: 32px; }
+  #catalogo .card-footer .qty-input { width: 36px; flex-basis: 36px; }
+  #catalogo .card-footer .qty-add { gap: 5px; }
+}
