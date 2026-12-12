@@ -172,6 +172,17 @@ function populateCategoryFilter() {
   categoryFilter.value = current;
 }
 
+function formatAdminPrice(value, currency = "CUP") {
+  const amount = Number(value) || 0;
+  const formatted = amount.toLocaleString("es", {
+    minimumFractionDigits: currency === "CUP" ? 0 : 2,
+    maximumFractionDigits: 2
+  });
+  if (currency === "USD") return "$" + formatted;
+  if (currency === "EUR") return formatted + " €";
+  return formatted + " CUP";
+}
+
 function renderGrid() {
   const term = searchInput.value.trim().toLowerCase();
   const cat = categoryFilter.value;
@@ -188,7 +199,7 @@ function renderGrid() {
       <img src="${p.imagenPrincipal || 'https://placehold.co/300x300?text=Sin+imagen'}" alt="${escapeHtml(p.nombre || '')}" loading="lazy">
       <div class="product-card-body">
         <p class="product-card-name">${escapeHtml(p.nombre || 'Sin nombre')}</p>
-        <p class="product-card-price">$${Number(p.precio || 0).toFixed(2)}</p>
+        <p class="product-card-price">${formatAdminPrice(p.precio, p.currency || "CUP")}</p>
         <div class="product-card-badges">
           <span class="badge badge-cat">${escapeHtml(CATEGORY_LABELS[p.categoria] || p.categoria || 'Sin categoría')}</span>
           ${p.estado === 'Agotado' ? '<span class="badge badge-agotado">Agotado</span>' : ''}
@@ -220,6 +231,7 @@ function openNewModal() {
   currentExtraImageBlobs = [];
   existingMainImageUrl = "";
   existingExtraUrls = [];
+  $("f-currency").value = currencyConfig.displayCurrency || "CUP";
   $("main-image-preview").hidden = true;
   renderExtraPreviews();
   productModal.hidden = false;
@@ -236,6 +248,7 @@ function openEditModal(id) {
   $("f-nombre").value = p.nombre || "";
   $("f-descripcion").value = p.descripcion || "";
   $("f-precio").value = p.precio ?? "";
+  $("f-currency").value = ["CUP", "USD", "EUR"].includes(p.currency) ? p.currency : "CUP";
   $("f-categoria").value = p.categoria || "cakes";
   $("f-unidad").value = p.unidad || "unidad";
   $("f-unidad-etiqueta").value = p.unidadEtiqueta || "";
@@ -294,6 +307,7 @@ productForm.addEventListener("submit", async (e) => {
       nombre: $("f-nombre").value.trim(),
       descripcion: $("f-descripcion").value.trim(),
       precio: parseFloat($("f-precio").value) || 0,
+      currency: ["CUP", "USD", "EUR"].includes($("f-currency").value) ? $("f-currency").value : "CUP",
       categoria: $("f-categoria").value,
       unidad: $("f-unidad").value,
       unidadEtiqueta: $("f-unidad-etiqueta").value.trim(),
