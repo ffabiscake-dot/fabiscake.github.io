@@ -208,3 +208,12 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px;color:var(-
 
 /* Ocultar admin app hasta login */
 [hidden]{display:none!important}
+
+
+/* -------- Monedas y conversión -------- */
+.currency-panel{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;margin:0 0 20px;box-shadow:var(--shadow)}
+.currency-panel-heading h2{margin:0 0 5px;font-size:19px}.currency-panel-heading p,.currency-note{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
+.currency-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.currency-fields label{margin-top:4px}
+.currency-converter{border-top:1px solid var(--border);margin-top:18px;padding-top:14px}.currency-converter h3{font-size:16px;margin:0 0 10px}
+.currency-converter-fields{display:grid;grid-template-columns:minmax(100px,1fr) minmax(90px,.7fr) auto minmax(90px,.7fr);align-items:center;gap:8px}.currency-result{font-weight:700;color:var(--pink-dark);margin:12px 0 5px;min-height:22px}
+@media(max-width:650px){.currency-fields{grid-template-columns:1fr}.currency-converter-fields{grid-template-columns:1fr 1fr}.currency-converter-fields span{text-align:center}}
