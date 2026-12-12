@@ -114,8 +114,8 @@ function formatPrice(value, currency = 'CUP'){
     minimumFractionDigits: currency === 'CUP' ? 0 : 2,
     maximumFractionDigits: 2
   });
-  if(currency === 'USD') return '$' + formatted;
-  if(currency === 'EUR') return formatted + ' €';
+  if(currency === 'USD') return 'USD ' + formatted;
+  if(currency === 'EUR') return 'EUR ' + formatted;
   return formatted + ' CUP';
 }
 
