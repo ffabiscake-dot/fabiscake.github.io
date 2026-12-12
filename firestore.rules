@@ -15,6 +15,14 @@ service cloud.firestore {
                     && request.auth.token.email == "ffabiscake@gmail.com";
     }
 
+    // Configuración pública de moneda: lectura para visitantes y escritura solo del admin.
+    match /settings/currency {
+      allow read: if true;
+      allow create, update: if request.auth != null
+                    && request.auth.token.email == "ffabiscake@gmail.com";
+      allow delete: if false;
+    }
+
     // Bloquea cualquier otra colección por defecto.
     match /{document=**} {
       allow read, write: if false;
