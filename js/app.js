@@ -138,11 +138,11 @@ function renderGrid(){
         ${media}
         <div class="card-body">
           <h3>${name}</h3>
-          <p>${desc}</p>
-          <div class="price-row">
-            <span class="price quote">Precio a cotizar</span>
-            <button type="button" class="quote-btn" onclick="quoteWA('${String(p.name).replace(/['"\\<>&]/g,"")}')">Cotizar</button>
-          </div>
+          <p class="card-description">${desc}</p>
+        </div>
+        <div class="card-footer">
+          <span class="price quote">Precio a cotizar</span>
+          <button type="button" class="quote-btn" onclick="quoteWA('${String(p.name).replace(/['"\\<>&]/g,"")}')">Cotizar</button>
         </div>
       </div>`;
     }
@@ -162,11 +162,11 @@ function renderGrid(){
       ${media}
       <div class="card-body">
         <h3>${name}</h3>
-        <p>${desc}</p>
-        <div class="price-row">
-          <span class="price">${priceLabel}</span>
-          ${addControl}
-        </div>
+        <p class="card-description">${desc}</p>
+      </div>
+      <div class="card-footer">
+        <span class="price">${priceLabel}</span>
+        ${addControl}
       </div>
     </div>`;
   }).join('');
