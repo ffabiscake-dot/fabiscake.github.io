@@ -264,7 +264,7 @@ function renderCart(){
       <div class="ico">${media}</div>
       <div class="meta">
         <h4>${esc(i.name)}</h4>
-        <small>$${money(i.price)} ${i.unit==='unidad'?'c/u':''}</small>
+        <small>${formatPrice(i.price)} ${i.unit==='unidad'?'c/u':''}</small>
         <div class="qty-ctrl">
           <button onclick="changeQty(${idx},-1)">−</button>
           <span>${i.qty}</span>
@@ -279,9 +279,9 @@ function renderCart(){
   }
   const subtotal = cart.reduce((a,i)=>a+i.price*i.qty,0);
   foot.innerHTML = `
-    <div class="row-total"><span>Subtotal</span><span>$${money(subtotal)} CUP</span></div>
+    <div class="row-total"><span>Subtotal</span><span>${formatPrice(subtotal)}</span></div>
     <div class="delivery-note"><span class="delivery-note-title">🚚 Entrega a domicilio</span><span class="delivery-note-desc">El costo se calcula según la distancia y se confirma por WhatsApp.</span></div>
-    <div class="row-total"><b>Total</b><b>$${money(subtotal)} CUP</b></div>
+    <div class="row-total"><b>Total</b><b>${formatPrice(subtotal)}</b></div>
     <div class="zelle-note">💳 También aceptamos pagos por <b>Zelle</b></div>
     <button class="btn btn-cart-continue" onclick="openOrderModal()">Continuar pedido<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
 }
@@ -545,8 +545,8 @@ function renderGrid(){
       </div>`;
     }
     const priceLabel = p.unit === 'unidad'
-      ? `$${money(p.price)} <small>/ ${p.unit_label || 'unidad'}</small>`
-      : `$${money(p.price)} <small>CUP</small>`;
+      ? `${formatPrice(p.price)} <small>/ ${p.unit_label || 'unidad'}</small>`
+      : `${formatPrice(p.price)}`;
     const cartIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
     const addControl = soldOut
       ? `<button type="button" class="add-btn" disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed"><span class="add-label">Agotado</span></button>`
@@ -651,7 +651,7 @@ function renderCart(){
       <div class="ico">${media}</div>
       <div class="meta">
         <h4>${esc(i.name)}</h4>
-        <small>$${money(i.price)} ${i.unit==='unidad'?'c/u':''}</small>
+        <small>${formatPrice(i.price)} ${i.unit==='unidad'?'c/u':''}</small>
         <div class="qty-ctrl">
           <button onclick="changeQty(${idx},-1)">−</button>
           <span>${i.qty}</span>
@@ -666,9 +666,9 @@ function renderCart(){
   }
   const subtotal = cart.reduce((a,i)=>a+i.price*i.qty,0);
   foot.innerHTML = `
-    <div class="row-total"><span>Subtotal</span><span>$${money(subtotal)} CUP</span></div>
+    <div class="row-total"><span>Subtotal</span><span>${formatPrice(subtotal)}</span></div>
     <div class="delivery-note"><span class="delivery-note-title">🚚 Entrega a domicilio</span><span class="delivery-note-desc">El costo se calcula según la distancia y se confirma por WhatsApp.</span></div>
-    <div class="row-total"><b>Total</b><b>$${money(subtotal)} CUP</b></div>
+    <div class="row-total"><b>Total</b><b>${formatPrice(subtotal)}</b></div>
     <div class="zelle-note">💳 También aceptamos pagos por <b>Zelle</b></div>
     <button class="btn btn-cart-continue" onclick="openOrderModal()">Continuar pedido<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
 }
@@ -705,9 +705,9 @@ function sendOrder(e){
   const subtotal = cart.reduce((a,i)=>a+i.price*i.qty,0);
   let msg = `Hola, deseo realizar el siguiente pedido en Fabi's Cake:%0A%0A*PRODUCTOS*%0A`;
   cart.forEach(i=>{
-    msg += `${i.qty}x ${i.name} ............ $${money(i.price*i.qty)}%0A`;
+    msg += `${i.qty}x ${i.name} ............ ${encodeURIComponent(formatPrice(i.price*i.qty))}%0A`;
   });
-  msg += `%0A*TOTAL: $${money(subtotal)} CUP*%0A%0A`;
+  msg += `%0A*TOTAL: ${encodeURIComponent(formatPrice(subtotal))}*%0A%0A`;
   msg += `*DATOS DEL PEDIDO*%0A`;
   msg += `Cliente: ${name}%0A`;
   msg += `Teléfono: ${phone}%0A`;
