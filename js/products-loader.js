@@ -14,7 +14,7 @@
 //  - Un fallo al guardar la caché (localStorage lleno) ya no impide
 //    pintar el catálogo.
 // ============================================================
-import { db, collection, onSnapshot } from "./firebase-public.js";
+import { db, collection, doc, onSnapshot } from "./firebase-public.js";
 import { isHiddenProduct, sortProducts } from "./products-model.js";
 
 const CACHE_KEY = "fabiscake_products_cache_v7"; // app.js usa la misma clave
@@ -154,3 +154,10 @@ window.fabiscakeBroadcastRefresh = function () {
     localStorage.setItem(REFRESH_BROADCAST_KEY, JSON.stringify({ ts: Date.now() }));
   } catch (_) {}
 };
+
+
+// Configuración pública de moneda: precios en Firestore siguen siendo CUP.
+onSnapshot(doc(db, "settings", "currency"), (snapshot) => {
+  const settings = snapshot.exists() ? snapshot.data() : { displayCurrency: "CUP", usdRate: 0, eurRate: 0 };
+  window.dispatchEvent(new CustomEvent("currency:ready", { detail: settings }));
+}, (error) => console.warn("No se pudo leer la configuración de moneda; se mantiene CUP.", error));
