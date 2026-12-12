@@ -425,10 +425,6 @@ function initFabWhatsapp(){
   fab.addEventListener('blur', hideTooltip);
   fab.addEventListener('mouseleave', hideTooltip);
 }
- + formatted;
-  if(currency === 'EUR') return formatted + ' €';
-  return formatted + ' CUP';
-}
 
 function saveCart(){ sessionStorage.setItem('fc_cart', JSON.stringify(cart)); renderCart(); }
 
