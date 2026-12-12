@@ -41,7 +41,7 @@ let activeCat = 'all';
 function saveCart(){ sessionStorage.setItem('fc_cart', JSON.stringify(cart)); renderCart(); }
 
 /* ===================== CARGA DEL CATÁLOGO ===================== */
-const CATALOG_CACHE_KEY = 'fabiscake_products_cache_v7'; // misma clave que products-loader.js
+const CATALOG_CACHE_KEY = 'fabiscake_products_cache_v8'; // debe coincidir con products-loader.js
 let catalogReady = false;
 let catalogWatchdog = null;
 
