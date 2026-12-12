@@ -3,7 +3,7 @@
  "use strict";
  const grid=document.getElementById("productGrid"); if(!grid)return;
   const money=n=>Number(n||0).toLocaleString("es",{maximumFractionDigits:2});
-  const formatPrice=(n,currency="CUP")=>{const value=Number(n||0).toLocaleString("es",{minimumFractionDigits:currency==="CUP"?0:2,maximumFractionDigits:2});return currency==="USD"?"$"+value:currency==="EUR"?value+" €":value+" CUP";};
+  const formatPrice=(n,currency="CUP")=>{const value=Number(n||0).toLocaleString("es",{minimumFractionDigits:currency==="CUP"?0:2,maximumFractionDigits:2});return currency==="USD"?"USD "+value:currency==="EUR"?"EUR "+value:value+" CUP";};
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const toImg=s=>typeof window.toWebP==="function"?window.toWebP(s):s;
  const favKey="fc_product_favorites_v1";
