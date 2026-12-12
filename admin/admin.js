@@ -108,7 +108,7 @@ function updateCurrencyPreview() {
   const eur = Number($("currency-eur-rate").value);
   const output = $("convert-result");
   if (!Number.isFinite(amount) || amount < 0) { output.textContent = "Introduce un importe válido."; return; }
-  if ((from !== "CUP" || to !== "CUP") && (!(usd > 0) || !(eur > 0))) { output.textContent = "Introduce tasas USD y EUR mayores que cero."; return; }
+  if ((from === "USD" && !(usd > 0)) || (from === "EUR" && !(eur > 0)) || (to === "USD" && !(usd > 0)) || (to === "EUR" && !(eur > 0))) { output.textContent = "Introduce la tasa necesaria para las monedas seleccionadas."; return; }
   const converted = convertCurrencyAmount(amount, from, to, usd, eur);
   output.textContent = Number.isFinite(converted) ? amount.toLocaleString("es", { maximumFractionDigits: 2 }) + " " + from + " = " + converted.toLocaleString("es", { maximumFractionDigits: 2 }) + " " + to : "No se pudo realizar la conversión.";
 }
@@ -119,7 +119,7 @@ $("currency-save").addEventListener("click", async () => {
   const displayCurrency = $("currency-display").value;
   const usdRate = Number($("currency-usd-rate").value);
   const eurRate = Number($("currency-eur-rate").value);
-  if (displayCurrency !== "CUP" && (!(usdRate > 0) || !(eurRate > 0))) { showToast("Para mostrar USD o EUR, introduce ambas tasas mayores que cero.", "error"); return; }
+  if ((displayCurrency === "USD" && !(usdRate > 0)) || (displayCurrency === "EUR" && !(eurRate > 0))) { showToast("Introduce una tasa mayor que cero para la moneda seleccionada.", "error"); return; }
   if (($("currency-usd-rate").value && !(usdRate > 0)) || ($("currency-eur-rate").value && !(eurRate > 0))) { showToast("Las tasas deben ser números mayores que cero.", "error"); return; }
   const btn = $("currency-save"); btn.disabled = true; btn.textContent = "Guardando...";
   try {
