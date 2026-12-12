@@ -33,6 +33,7 @@
   $("pdFullDesc").textContent=p.descripcionCompleta||p.desc||"Consulta con nosotros para más información.";
   $("pdSpecs").textContent=[p.caracteristicas,p.especificaciones].filter(Boolean).join("\n")||"Consulta las características disponibles por WhatsApp.";
   $("pdPresentation").textContent=[p.unit_label||p.unidadEtiqueta||p.unit||"Presentación por pedido",p.estado||"Disponible",Number.isFinite(Number(p.stock))?"Existencias: "+p.stock:null].filter(Boolean).join(" · ");
+  const price=Number(p.price)||0,old=Number(p.precioAnterior||p.old_price)||0,discount=old>price&&old>0?Math.round((old-price)/old*100):0;
    $("pdPrice").innerHTML='<strong class="pd-price">'+(p.unit==="cotizar"?"Precio a cotizar":formatPrice(price,p.currency||"CUP")+(p.unit==="unidad"?" / "+esc(p.unit_label||"unidad"):""))+'</strong>'+(discount?'<del class="pd-old-price">'+formatPrice(old,p.currency||"CUP")+'</del><span class="pd-discount">-'+discount+'%</span>':"");
   const stock=Number.isFinite(Number(p.stock))?Number(p.stock):null,sold=p.estado==="Agotado"||stock===0;
   $("pdStock").textContent=sold?"Agotado":stock!==null?"Disponible · Existencias: "+stock:"Disponible";$("pdStock").className="pd-stock"+(sold?" out":"");
