@@ -34,7 +34,6 @@
   $("pdSpecs").textContent=[p.caracteristicas,p.especificaciones].filter(Boolean).join("\n")||"Consulta las características disponibles por WhatsApp.";
   $("pdPresentation").textContent=[p.unit_label||p.unidadEtiqueta||p.unit||"Presentación por pedido",p.estado||"Disponible",Number.isFinite(Number(p.stock))?"Existencias: "+p.stock:null].filter(Boolean).join(" · ");
    $("pdPrice").innerHTML='<strong class="pd-price">'+(p.unit==="cotizar"?"Precio a cotizar":formatPrice(price,p.currency||"CUP")+(p.unit==="unidad"?" / "+esc(p.unit_label||"unidad"):""))+'</strong>'+(discount?'<del class="pd-old-price">'+formatPrice(old,p.currency||"CUP")+'</del><span class="pd-discount">-'+discount+'%</span>':"");
-  $("pdPrice").innerHTML='<strong class="pd-price">'+(p.unit==="cotizar"?"Precio a cotizar":"$"+money(price)+(p.unit==="unidad"?" / "+esc(p.unit_label||"unidad"):" CUP"))+'</strong>'+(discount?'<del class="pd-old-price">$'+money(old)+'</del><span class="pd-discount">-'+discount+'%</span>':"");
   const stock=Number.isFinite(Number(p.stock))?Number(p.stock):null,sold=p.estado==="Agotado"||stock===0;
   $("pdStock").textContent=sold?"Agotado":stock!==null?"Disponible · Existencias: "+stock:"Disponible";$("pdStock").className="pd-stock"+(sold?" out":"");
   images=[p.img,...(Array.isArray(p.imagenes)?p.imagenes:[])].filter(Boolean).map(toImg);
