@@ -243,3 +243,6 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px;color:var(-
 .catalog-preview-info span{font-size:12px;font-weight:700;color:#8d254b}
 .extra-thumb img{object-fit:contain!important;background:#fff}
 @media(max-width:560px){.product-image-editor{padding:12px}.image-uploader-buttons{flex-direction:column}.catalog-preview-card{width:160px}}
+
+/* Respeta el atributo hidden aunque las clases de imagen tengan display propio. */
+.image-preview[hidden],.image-empty-state[hidden],.catalog-preview-media img[hidden],.catalog-preview-media span[hidden]{display:none!important}
