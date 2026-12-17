@@ -82,16 +82,38 @@
     <form id="product-form" class="modal-body">
       <input type="hidden" id="product-id">
 
-      <label>Imagen principal</label>
-      <div class="image-uploader">
-        <img id="main-image-preview" class="image-preview" hidden alt="Vista previa">
-        <div class="image-uploader-buttons">
-          <button type="button" class="btn btn-secondary" id="btn-camera">📷 Cámara</button>
-          <button type="button" class="btn btn-secondary" id="btn-gallery">🖼️ Galería</button>
+      <section class="product-image-editor" aria-labelledby="product-image-title">
+        <div class="image-editor-heading">
+          <div>
+            <label id="product-image-title">Foto principal del producto</label>
+            <p>La foto actual aparece aquí. Puedes reemplazarla cuando quieras.</p>
+          </div>
+          <span class="image-size-badge">Formato 1:1</span>
         </div>
-        <input type="file" id="input-camera" accept="image/*" capture="environment" hidden>
-        <input type="file" id="input-gallery" accept="image/*" hidden>
-      </div>
+        <div class="image-uploader">
+          <div class="main-image-frame">
+            <img id="main-image-preview" class="image-preview" hidden alt="Vista previa de la foto completa">
+            <div id="image-empty-state" class="image-empty-state"><span>🎂</span><strong>Sin foto seleccionada</strong><small>Elige una imagen para este producto</small></div>
+          </div>
+          <div class="image-uploader-buttons">
+            <button type="button" class="btn btn-secondary" id="btn-camera">📷 Tomar foto</button>
+            <button type="button" class="btn btn-secondary" id="btn-gallery">🖼️ Elegir / cambiar foto</button>
+          </div>
+          <input type="file" id="input-camera" accept="image/*" capture="environment" hidden>
+          <input type="file" id="input-gallery" accept="image/*" hidden>
+        </div>
+        <div class="image-guidance">
+          <strong>Recomendación: 1200 × 1200 píxeles.</strong>
+          <span>Puedes subir fotos verticales u horizontales. El editor las ajusta automáticamente a un formato cuadrado sin cortar el cake ni ningún detalle.</span>
+        </div>
+        <div class="catalog-preview-wrap">
+          <div class="catalog-preview-label">Así se verá en el catálogo</div>
+          <article class="catalog-preview-card">
+            <div class="catalog-preview-media"><img id="catalog-image-preview" alt="Vista previa en el catálogo" hidden><span id="catalog-image-placeholder">Vista previa de la foto</span></div>
+            <div class="catalog-preview-info"><strong id="catalog-name-preview">Nombre del producto</strong><span id="catalog-price-preview">Precio</span></div>
+          </article>
+        </div>
+      </section>
 
       <label>Imágenes adicionales (opcional)</label>
       <div class="extra-images">
@@ -206,8 +228,8 @@
         <img id="crop-image" alt="">
         <div class="crop-frame"></div>
       </div>
-      <input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1">
-      <p class="crop-hint">Arrastra para mover · desliza para hacer zoom</p>
+      <input type="range" id="crop-zoom" min="1" max="1" step="0.01" value="1" hidden disabled>
+      <p class="crop-hint">La imagen completa se ajustará automáticamente. No se recortará ninguna parte del producto.</p>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn btn-ghost" id="crop-cancel">Cancelar</button>
