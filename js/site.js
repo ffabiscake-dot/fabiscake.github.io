@@ -27,12 +27,23 @@ function toggleTheme(){
 }
 function toggleNav(){
   const nav = document.getElementById('navLinks');
-  if(nav) nav.classList.toggle('open');
+  if(!nav) return;
+  const isOpen = !nav.classList.contains('open');
+  nav.classList.toggle('open', isOpen);
+  document.getElementById('navBackdrop')?.classList.toggle('open', isOpen);
+  document.body.classList.toggle('nav-open', isOpen);
+  document.querySelector('.burger')?.setAttribute('aria-expanded', String(isOpen));
 }
 function closeNav(){
   const nav = document.getElementById('navLinks');
   if(nav) nav.classList.remove('open');
+  document.getElementById('navBackdrop')?.classList.remove('open');
+  document.body.classList.remove('nav-open');
+  document.querySelector('.burger')?.setAttribute('aria-expanded', 'false');
 }
+document.addEventListener('keydown', event => {
+  if(event.key === 'Escape') closeNav();
+});
 
 /* ===================== AVISO DE COOKIES ===================== */
 function hideCookieBanner(){
