@@ -76,7 +76,11 @@
 <header>
   <div class="wrap navbar">
     <div class="brand"><span class="mark"><img src="assets/logo-fabis-cake.png?v=2" alt="Logo oficial de Fabi's Cake" width="192" height="198" decoding="async" fetchpriority="high"></span> <span class="brand-name">Fabi's Cake</span></div>
-    <nav class="links" id="navLinks">
+    <nav class="links" id="navLinks" aria-label="Navegación principal">
+      <div class="mobile-nav-heading">
+        <span>Fabi's Cake</span>
+        <button type="button" class="mobile-nav-close" onclick="closeNav()" aria-label="Cerrar menú">✕</button>
+      </div>
       <a href="#catalogo" onclick="closeNav()">Catálogo</a>
       <a href="#servicios" onclick="closeNav()">Servicios</a>
       <a href="#galeria" onclick="closeNav()">Galería</a>
@@ -90,10 +94,11 @@
       <button type="button" class="icon-btn" onclick="openCart()" title="Carrito" aria-label="Abrir carrito de compras">
         🛒<span class="badge" id="cartCount">0</span>
       </button>
-      <button type="button" class="burger" onclick="toggleNav()" aria-label="Abrir menú de navegación">☰</button>
+      <button type="button" class="burger" onclick="toggleNav()" aria-label="Abrir menú de navegación" aria-controls="navLinks" aria-expanded="false">☰</button>
     </div>
   </div>
 </header>
+<div class="nav-backdrop" id="navBackdrop" onclick="closeNav()" aria-hidden="true"></div>
 
 <section class="hero">
   <div class="hero-overlay"></div>
