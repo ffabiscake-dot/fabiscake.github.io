@@ -1501,3 +1501,11 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .mobile-nav-close{align-items:center;justify-content:center;}
   .nav-backdrop{display:block;}
 }
+
+
+/* ===== FOTOS COMPLETAS EN LAS TARJETAS DEL CATÁLOGO ===== */
+#catalogo .card-media img{
+  object-fit:contain!important;
+  background:#fff;
+  padding:8px;
+}
