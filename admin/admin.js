@@ -517,7 +517,8 @@ function openCropModal(file, onDone) {
       const stageSize = cropStage.clientWidth || 320;
       cropState.naturalW = cropImage.naturalWidth;
       cropState.naturalH = cropImage.naturalHeight;
-      const minScale = stageSize / Math.min(cropState.naturalW, cropState.naturalH);
+      // Mostrar la foto completa dentro del marco, sin recortar sus bordes.
+      const minScale = stageSize / Math.max(cropState.naturalW, cropState.naturalH);
       cropState.minScale = minScale;
       cropState.scale = minScale;
       cropState.x = (stageSize - cropState.naturalW * minScale) / 2;
