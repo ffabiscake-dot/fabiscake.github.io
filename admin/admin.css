@@ -246,3 +246,7 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px;color:var(-
 
 /* Respeta el atributo hidden aunque las clases de imagen tengan display propio. */
 .image-preview[hidden],.image-empty-state[hidden],.catalog-preview-media img[hidden],.catalog-preview-media span[hidden]{display:none!important}
+
+/* Botón para volver a procesar/editar la foto que ya tiene el producto. */
+.btn-edit-image{background:#fff0f5!important;color:#8d254b!important;border:1px solid #e8bfd0!important}
+.btn-edit-image:hover{background:#f9e2eb!important}
