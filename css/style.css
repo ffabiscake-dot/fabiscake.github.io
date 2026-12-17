@@ -1509,3 +1509,39 @@ a, button { -webkit-tap-highlight-color: transparent; }
   background:#fff;
   padding:8px;
 }
+
+
+/* ===== AJUSTE ESTRICTO AL ANCHO REAL EN MÓVILES =====
+   Evita desplazamiento horizontal y franjas vacías laterales. */
+@media (max-width: 767px) {
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+  }
+  body { position: relative; }
+  main, header, footer, section, .wrap, .section,
+  .navbar, .hero, .about-grid, .contact-grid, .foot-grid,
+  .svc-grid, .gallery-grid, #catalogo, #catalogo .grid {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .wrap { width: 100%; padding-left: 14px; padding-right: 14px; }
+  #catalogo .grid { width: 100%; }
+  .product-detail-overlay { width: 100%; max-width: 100%; }
+  .product-detail {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+  }
+  .pd-layout, .pd-info, .pd-gallery, .pd-sections, .pd-related {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .pd-title, .pd-desc, .pd-section p, .pd-related-card strong {
+    overflow-wrap: anywhere;
+  }
+  .pd-actions { min-width: 0; }
+  .pd-add, .pd-buy { min-width: 0; white-space: normal; }
+  img, video, iframe { max-width: 100%; }
+}
