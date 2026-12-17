@@ -7,7 +7,7 @@
 <title>Panel de Administración · Fabi's Cake</title>
 <link rel="icon" href="../assets/logo.jpg">
 <meta name="theme-color" content="#E84393">
-<link rel="stylesheet" href="admin.css?v=8">
+<link rel="stylesheet" href="admin.css?v=9">
 </head>
 <body>
 
@@ -98,6 +98,7 @@
           <div class="image-uploader-buttons">
             <button type="button" class="btn btn-secondary" id="btn-camera">📷 Tomar foto</button>
             <button type="button" class="btn btn-secondary" id="btn-gallery">🖼️ Elegir / cambiar foto</button>
+            <button type="button" class="btn btn-edit-image" id="btn-edit-current-image" hidden>✏️ Editar imagen actual</button>
           </div>
           <input type="file" id="input-camera" accept="image/*" capture="environment" hidden>
           <input type="file" id="input-gallery" accept="image/*" hidden>
@@ -253,6 +254,6 @@
 <!-- ================= TOAST ================= -->
 <div id="toast" class="toast" hidden></div>
 
-<script type="module" src="admin.js?v=10"></script>
+<script type="module" src="admin.js?v=11"></script>
 </body>
 </html>
