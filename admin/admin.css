@@ -267,3 +267,37 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px;color:var(-
 .crop-stage{cursor:grab}
 .crop-stage:active{cursor:grabbing}
 @media(max-width:420px){.crop-size-row{grid-template-columns:1fr 1fr}.crop-size-row label{grid-column:1/-1}.crop-size-row .btn{grid-column:1/-1}}
+
+
+/* ===== ADMIN RESPONSIVE: sin desbordamiento lateral ===== */
+html, body { width:100%; max-width:100%; overflow-x:hidden; }
+.admin-app, .admin-main, .currency-panel, .product-grid,
+.product-image-editor, .modal, .modal-body { min-width:0; max-width:100%; }
+@media(max-width:640px) {
+  .admin-header { width:100%; min-width:0; padding:10px 12px; gap:8px; }
+  .admin-header-left { min-width:0; font-size:13px; }
+  .admin-header-left span { overflow-wrap:anywhere; }
+  .admin-main { width:100%; padding:10px; }
+  .toolbar { width:100%; min-width:0; flex-direction:column; }
+  .toolbar .input, .toolbar select.input, .toolbar .btn-primary {
+    width:100%; min-width:0; max-width:100%; flex:1 1 auto;
+  }
+  .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .currency-panel { padding:12px; }
+  .currency-converter-fields { min-width:0; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .currency-converter-fields .input { min-width:0; width:100%; }
+  .modal-overlay { width:100%; max-width:100%; padding:0; }
+  .modal { width:100%; max-width:100%; border-radius:18px 18px 0 0; }
+  .modal-body { padding:14px 12px 4px; }
+  .modal-footer { flex-wrap:wrap; }
+  .modal-footer-right { min-width:0; gap:6px; }
+  .modal-footer .btn { min-width:0; padding-inline:10px; }
+  .crop-mode-buttons { flex-wrap:wrap; }
+  .crop-mode-buttons .btn { min-width:0; font-size:12px; padding-inline:8px; }
+  .crop-size-row { min-width:0; }
+}
+@media(max-width:360px) {
+  .product-grid { grid-template-columns:minmax(0,1fr); }
+  .admin-header-left span { font-size:12px; }
+  .admin-header #logout-btn { padding:8px 10px; font-size:12px; }
+}
