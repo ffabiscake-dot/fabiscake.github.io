@@ -545,28 +545,42 @@ function showUploadProgress(show, text) {
 const cropStage = $("crop-stage");
 const cropImage = $("crop-image");
 const cropZoom = $("crop-zoom");
+const cropState = { scale: 1, baseScale: 1, x: 0, y: 0, naturalW: 0, naturalH: 0, dragging: false, startX: 0, startY: 0, mode: "fit" };
 
-let cropState = { scale: 1, minScale: 1, x: 0, y: 0, naturalW: 0, naturalH: 0, dragging: false, startX: 0, startY: 0 };
+function setCropMode(mode) {
+  cropState.mode = mode;
+  $("crop-fit").classList.toggle("active", mode === "fit");
+  $("crop-fill").classList.toggle("active", mode === "fill");
+  resetCropView();
+}
+
+function resetCropView() {
+  const stageSize = cropStage.clientWidth || 320;
+  const w = cropState.naturalW;
+  const h = cropState.naturalH;
+  cropState.baseScale = cropState.mode === "fill"
+    ? stageSize / Math.min(w, h)
+    : stageSize / Math.max(w, h);
+  cropState.scale = cropState.baseScale;
+  cropState.x = (stageSize - w * cropState.scale) / 2;
+  cropState.y = (stageSize - h * cropState.scale) / 2;
+  cropZoom.value = "1";
+  applyCropTransform();
+}
 
 function openCropModal(file, onDone) {
   const reader = new FileReader();
   reader.onload = () => {
     cropImage.onload = () => {
-      const stageSize = cropStage.clientWidth || 320;
       cropState.naturalW = cropImage.naturalWidth;
       cropState.naturalH = cropImage.naturalHeight;
-      // Mostrar la foto completa dentro del marco, sin recortar sus bordes.
-      const minScale = stageSize / Math.max(cropState.naturalW, cropState.naturalH);
-      cropState.minScale = minScale;
-      cropState.scale = minScale;
-      cropState.x = (stageSize - cropState.naturalW * minScale) / 2;
-      cropState.y = (stageSize - cropState.naturalH * minScale) / 2;
-      cropZoom.value = 1;
-      applyCropTransform();
+      cropState.mode = "fit";
+      setCropMode("fit");
       cropModal.hidden = false;
     };
     cropImage.src = reader.result;
   };
+  reader.onerror = () => showToast("No se pudo leer la imagen seleccionada.", "error");
   reader.readAsDataURL(file);
   cropCallback = onDone;
 }
@@ -581,21 +595,38 @@ function clampCropPosition() {
   const stageSize = cropStage.clientWidth || 320;
   const w = cropState.naturalW * cropState.scale;
   const h = cropState.naturalH * cropState.scale;
-  cropState.x = Math.min(0, Math.max(stageSize - w, cropState.x));
-  cropState.y = Math.min(0, Math.max(stageSize - h, cropState.y));
+  if (cropState.mode === "fill") {
+    cropState.x = Math.min(0, Math.max(stageSize - w, cropState.x));
+    cropState.y = Math.min(0, Math.max(stageSize - h, cropState.y));
+  } else {
+    cropState.x = Math.min(stageSize - w, Math.max(0, cropState.x));
+    cropState.y = Math.min(stageSize - h, Math.max(0, cropState.y));
+  }
 }
 
 cropZoom.addEventListener("input", () => {
-  const factor = parseFloat(cropZoom.value);
-  cropState.scale = cropState.minScale * factor;
+  const stageSize = cropStage.clientWidth || 320;
+  const factor = Number(cropZoom.value);
+  const oldScale = cropState.scale;
+  const centerX = stageSize / 2;
+  const centerY = stageSize / 2;
+  const ratio = (cropState.baseScale * factor) / oldScale;
+  cropState.x = centerX - (centerX - cropState.x) * ratio;
+  cropState.y = centerY - (centerY - cropState.y) * ratio;
+  cropState.scale = cropState.baseScale * factor;
   clampCropPosition();
   applyCropTransform();
 });
+
+$("crop-fit").addEventListener("click", () => setCropMode("fit"));
+$("crop-fill").addEventListener("click", () => setCropMode("fill"));
+$("crop-reset").addEventListener("click", resetCropView);
 
 function cropPointerDown(x, y) {
   cropState.dragging = true;
   cropState.startX = x - cropState.x;
   cropState.startY = y - cropState.y;
+  cropStage.setPointerCapture?.(event.pointerId);
 }
 function cropPointerMove(x, y) {
   if (!cropState.dragging) return;
@@ -606,38 +637,44 @@ function cropPointerMove(x, y) {
 }
 function cropPointerUp() { cropState.dragging = false; }
 
-cropStage.addEventListener("pointerdown", (e) => cropPointerDown(e.clientX, e.clientY));
-window.addEventListener("pointermove", (e) => cropPointerMove(e.clientX, e.clientY));
-window.addEventListener("pointerup", cropPointerUp);
+cropStage.addEventListener("pointerdown", (e) => {
+  cropState.dragging = true;
+  cropState.startX = e.clientX - cropState.x;
+  cropState.startY = e.clientY - cropState.y;
+  cropStage.setPointerCapture?.(e.pointerId);
+});
+cropStage.addEventListener("pointermove", (e) => cropPointerMove(e.clientX, e.clientY));
+cropStage.addEventListener("pointerup", cropPointerUp);
+cropStage.addEventListener("pointercancel", cropPointerUp);
 
 $("crop-close").addEventListener("click", () => { cropModal.hidden = true; });
 $("crop-cancel").addEventListener("click", () => { cropModal.hidden = true; });
 
 $("crop-confirm").addEventListener("click", async () => {
-  // Imagen cuadrada optimizada para el catálogo: se conserva TODO el contenido.
-  // Las fotos verticales y horizontales se encajan completas sobre un fondo claro.
-  const OUTPUT_SIZE = 1200;
+  const outputSize = Number($("crop-output-size").value) || 1200;
+  const stageSize = cropStage.clientWidth || 320;
   const canvas = document.createElement("canvas");
-  canvas.width = OUTPUT_SIZE;
-  canvas.height = OUTPUT_SIZE;
+  canvas.width = outputSize;
+  canvas.height = outputSize;
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
-
-  const sourceW = cropImage.naturalWidth;
-  const sourceH = cropImage.naturalHeight;
-  const scale = Math.min(OUTPUT_SIZE / sourceW, OUTPUT_SIZE / sourceH);
-  const drawW = sourceW * scale;
-  const drawH = sourceH * scale;
-  const dx = (OUTPUT_SIZE - drawW) / 2;
-  const dy = (OUTPUT_SIZE - drawH) / 2;
-  ctx.drawImage(cropImage, 0, 0, sourceW, sourceH, dx, dy, drawW, drawH);
-
-  const blob = await compressCanvas(canvas, 180);
+  ctx.fillRect(0, 0, outputSize, outputSize);
+  const ratio = outputSize / stageSize;
+  ctx.drawImage(
+    cropImage,
+    cropState.x * ratio,
+    cropState.y * ratio,
+    cropState.naturalW * cropState.scale * ratio,
+    cropState.naturalH * cropState.scale * ratio
+  );
+  const blob = await compressCanvas(canvas, outputSize >= 1600 ? 260 : 180);
+  if (!blob) {
+    showToast("No se pudo procesar la imagen. Inténtalo de nuevo.", "error");
+    return;
+  }
   if (cropCallback) await cropCallback(blob);
   cropModal.hidden = true;
 });
-
 function compressCanvas(canvas, targetKB = 120) {
   return new Promise((resolve) => {
     let quality = 0.85;
