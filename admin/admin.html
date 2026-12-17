@@ -7,7 +7,7 @@
 <title>Panel de Administración · Fabi's Cake</title>
 <link rel="icon" href="../assets/logo.jpg">
 <meta name="theme-color" content="#E84393">
-<link rel="stylesheet" href="admin.css?v=9">
+<link rel="stylesheet" href="admin.css?v=10">
 </head>
 <body>
 
@@ -229,8 +229,24 @@
         <img id="crop-image" alt="">
         <div class="crop-frame"></div>
       </div>
-      <input type="range" id="crop-zoom" min="1" max="1" step="0.01" value="1" hidden disabled>
-      <p class="crop-hint">La imagen completa se ajustará automáticamente. No se recortará ninguna parte del producto.</p>
+      <div class="crop-tools">
+        <div class="crop-mode-buttons" role="group" aria-label="Modo de encuadre">
+          <button type="button" id="crop-fit" class="btn btn-secondary btn-sm active">Ver foto completa</button>
+          <button type="button" id="crop-fill" class="btn btn-secondary btn-sm">Recortar al cuadrado</button>
+        </div>
+        <label for="crop-zoom">Tamaño / zoom de la imagen</label>
+        <input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1">
+        <div class="crop-size-row">
+          <label for="crop-output-size">Resolución final</label>
+          <select id="crop-output-size" class="input">
+            <option value="600">600 × 600 px</option>
+            <option value="1200" selected>1200 × 1200 px (recomendado)</option>
+            <option value="1600">1600 × 1600 px</option>
+          </select>
+          <button type="button" id="crop-reset" class="btn btn-ghost btn-sm">Restablecer</button>
+        </div>
+      </div>
+      <p class="crop-hint">Arrastra la foto para colocarla. Usa el control para acercar o alejar. En “Ver foto completa” no se pierde ningún detalle; en “Recortar al cuadrado” puedes elegir qué parte mostrar.</p>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn btn-ghost" id="crop-cancel">Cancelar</button>
@@ -254,6 +270,6 @@
 <!-- ================= TOAST ================= -->
 <div id="toast" class="toast" hidden></div>
 
-<script type="module" src="admin.js?v=11"></script>
+<script type="module" src="admin.js?v=12"></script>
 </body>
 </html>
