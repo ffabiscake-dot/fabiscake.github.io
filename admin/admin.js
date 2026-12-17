@@ -233,6 +233,10 @@ function openNewModal() {
   existingExtraUrls = [];
   $("f-currency").value = currencyConfig.displayCurrency || "CUP";
   $("main-image-preview").hidden = true;
+  $("main-image-preview").removeAttribute("src");
+  $("image-empty-state").hidden = false;
+  updateCatalogImagePreview("");
+  updateCatalogProductPreview();
   renderExtraPreviews();
   productModal.hidden = false;
 }
@@ -266,9 +270,14 @@ function openEditModal(id) {
   if (existingMainImageUrl) {
     preview.src = existingMainImageUrl;
     preview.hidden = false;
+    $("image-empty-state").hidden = true;
   } else {
     preview.hidden = true;
+    preview.removeAttribute("src");
+    $("image-empty-state").hidden = false;
   }
+  updateCatalogImagePreview(existingMainImageUrl);
+  updateCatalogProductPreview();
   renderExtraPreviews();
 
   productModal.hidden = false;
@@ -277,6 +286,33 @@ function openEditModal(id) {
 function closeProductModal() {
   productModal.hidden = true;
 }
+
+function updateCatalogImagePreview(src) {
+  const img = $("catalog-image-preview");
+  const placeholder = $("catalog-image-placeholder");
+  if (src) {
+    img.src = src;
+    img.hidden = false;
+    placeholder.hidden = true;
+  } else {
+    img.hidden = true;
+    img.removeAttribute("src");
+    placeholder.hidden = false;
+  }
+}
+
+function updateCatalogProductPreview() {
+  const name = $("f-nombre").value.trim() || "Nombre del producto";
+  const amount = $("f-precio").value;
+  const currency = $("f-currency").value || "CUP";
+  $("catalog-name-preview").textContent = name;
+  $("catalog-price-preview").textContent = amount ? formatAdminPrice(amount, currency) : "Precio";
+}
+
+["f-nombre", "f-precio", "f-currency"].forEach(id => {
+  $(id).addEventListener("input", updateCatalogProductPreview);
+  $(id).addEventListener("change", updateCatalogProductPreview);
+});
 
 productForm.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -399,8 +435,11 @@ function handleMainImageSelected(file) {
   openCropModal(file, async (blob) => {
     currentMainImageBlob = blob;
     const preview = $("main-image-preview");
-    preview.src = URL.createObjectURL(blob);
+    const imageUrl = URL.createObjectURL(blob);
+    preview.src = imageUrl;
     preview.hidden = false;
+    $("image-empty-state").hidden = true;
+    updateCatalogImagePreview(imageUrl);
   });
 }
 
@@ -536,20 +575,26 @@ $("crop-close").addEventListener("click", () => { cropModal.hidden = true; });
 $("crop-cancel").addEventListener("click", () => { cropModal.hidden = true; });
 
 $("crop-confirm").addEventListener("click", async () => {
-  const stageSize = cropStage.clientWidth || 320;
-  const OUTPUT_SIZE = 900;
+  // Imagen cuadrada optimizada para el catálogo: se conserva TODO el contenido.
+  // Las fotos verticales y horizontales se encajan completas sobre un fondo claro.
+  const OUTPUT_SIZE = 1200;
   const canvas = document.createElement("canvas");
   canvas.width = OUTPUT_SIZE;
   canvas.height = OUTPUT_SIZE;
   const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
 
-  const sx = (0 - cropState.x) / cropState.scale;
-  const sy = (0 - cropState.y) / cropState.scale;
-  const sSize = stageSize / cropState.scale;
+  const sourceW = cropImage.naturalWidth;
+  const sourceH = cropImage.naturalHeight;
+  const scale = Math.min(OUTPUT_SIZE / sourceW, OUTPUT_SIZE / sourceH);
+  const drawW = sourceW * scale;
+  const drawH = sourceH * scale;
+  const dx = (OUTPUT_SIZE - drawW) / 2;
+  const dy = (OUTPUT_SIZE - drawH) / 2;
+  ctx.drawImage(cropImage, 0, 0, sourceW, sourceH, dx, dy, drawW, drawH);
 
-  ctx.drawImage(cropImage, sx, sy, sSize, sSize, 0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
-
-  const blob = await compressCanvas(canvas, 120);
+  const blob = await compressCanvas(canvas, 180);
   if (cropCallback) await cropCallback(blob);
   cropModal.hidden = true;
 });
