@@ -235,6 +235,7 @@ function openNewModal() {
   $("main-image-preview").hidden = true;
   $("main-image-preview").removeAttribute("src");
   $("image-empty-state").hidden = false;
+  $("btn-edit-current-image").hidden = true;
   updateCatalogImagePreview("");
   updateCatalogProductPreview();
   renderExtraPreviews();
@@ -277,6 +278,7 @@ function openEditModal(id) {
     $("image-empty-state").hidden = false;
   }
   updateCatalogImagePreview(existingMainImageUrl);
+  $("btn-edit-current-image").hidden = !existingMainImageUrl;
   updateCatalogProductPreview();
   renderExtraPreviews();
 
@@ -421,6 +423,41 @@ function decodeStoragePath(downloadUrl) {
 
 $("btn-camera").addEventListener("click", () => $("input-camera").click());
 $("btn-gallery").addEventListener("click", () => $("input-gallery").click());
+
+$("btn-edit-current-image").addEventListener("click", async () => {
+  try {
+    let imageBlob = currentMainImageBlob;
+    if (!imageBlob) {
+      if (!existingMainImageUrl) {
+        showToast("Este producto todavía no tiene una imagen para editar.", "error");
+        return;
+      }
+      const response = await fetch(existingMainImageUrl);
+      if (!response.ok) throw new Error("No se pudo descargar la imagen actual.");
+      imageBlob = await response.blob();
+    }
+
+    const editableFile = new File(
+      [imageBlob],
+      "foto-producto-actual." + ((imageBlob.type || "image/jpeg").split("/")[1] || "jpg"),
+      { type: imageBlob.type || "image/jpeg" }
+    );
+
+    openCropModal(editableFile, async (blob) => {
+      currentMainImageBlob = blob;
+      const previewUrl = URL.createObjectURL(blob);
+      $("main-image-preview").src = previewUrl;
+      $("main-image-preview").hidden = false;
+      $("image-empty-state").hidden = true;
+      $("btn-edit-current-image").hidden = false;
+      updateCatalogImagePreview(previewUrl);
+      showToast("Imagen actualizada. Guarda los cambios del producto para publicarla.", "success");
+    });
+  } catch (error) {
+    console.error("No se pudo abrir la imagen actual para editar:", error);
+    showToast("No se pudo abrir la foto actual. Puedes volver a seleccionarla desde tu dispositivo.", "error");
+  }
+});
 $("btn-add-extra").addEventListener("click", () => $("input-extra").click());
 
 $("input-camera").addEventListener("change", (e) => handleMainImageSelected(e.target.files[0]));
@@ -439,6 +476,7 @@ function handleMainImageSelected(file) {
     preview.src = imageUrl;
     preview.hidden = false;
     $("image-empty-state").hidden = true;
+    $("btn-edit-current-image").hidden = false;
     updateCatalogImagePreview(imageUrl);
   });
 }
