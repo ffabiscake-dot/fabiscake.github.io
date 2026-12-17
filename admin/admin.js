@@ -622,12 +622,6 @@ $("crop-fit").addEventListener("click", () => setCropMode("fit"));
 $("crop-fill").addEventListener("click", () => setCropMode("fill"));
 $("crop-reset").addEventListener("click", resetCropView);
 
-function cropPointerDown(x, y) {
-  cropState.dragging = true;
-  cropState.startX = x - cropState.x;
-  cropState.startY = y - cropState.y;
-  cropStage.setPointerCapture?.(event.pointerId);
-}
 function cropPointerMove(x, y) {
   if (!cropState.dragging) return;
   cropState.x = x - cropState.startX;
