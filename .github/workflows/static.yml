@@ -56,6 +56,10 @@ jobs:
         with:
           path: '.'
 
+      # GitHub Actions artifact metadata can take a moment to become visible to Pages.
+      - name: Wait for Pages artifact registration
+        run: sleep 15
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
