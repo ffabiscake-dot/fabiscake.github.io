@@ -110,8 +110,17 @@
         <div class="catalog-preview-wrap">
           <div class="catalog-preview-label">Así se verá en el catálogo</div>
           <article class="catalog-preview-card">
-            <div class="catalog-preview-media"><img id="catalog-image-preview" alt="Vista previa en el catálogo" hidden><span id="catalog-image-placeholder">Vista previa de la foto</span></div>
-            <div class="catalog-preview-info"><strong id="catalog-name-preview">Nombre del producto</strong><span id="catalog-price-preview">Precio</span></div>
+            <div class="catalog-preview-media"><img id="catalog-image-preview" alt="Vista previa en el catálogo" hidden><span id="catalog-image-placeholder">🎂</span></div>
+            <div class="catalog-preview-info">
+              <strong id="catalog-name-preview">Nombre del producto</strong>
+              <p id="catalog-description-preview" class="catalog-preview-description">Descripción del producto</p>
+            </div>
+            <div class="catalog-preview-footer">
+              <span id="catalog-price-preview" class="catalog-preview-price">Precio</span>
+              <div id="catalog-action-preview" class="catalog-preview-qty">
+                <button type="button" disabled>−</button><span>1</span><button type="button" disabled>+</button><button type="button" class="catalog-preview-add" disabled>＋ Agregar</button>
+              </div>
+            </div>
           </article>
         </div>
       </section>
@@ -178,12 +187,14 @@
 
       <div class="form-row">
         <div class="form-col">
-          <label for="f-estado">Estado</label>
+          <label for="f-estado">Estado del producto</label>
           <select id="f-estado" class="input">
             <option value="Disponible">Disponible</option>
             <option value="Agotado">Agotado (se ve, sin comprar)</option>
             <option value="Oculto">Oculto (no se muestra en la web)</option>
           </select>
+          <button type="button" class="btn btn-visibility" id="toggle-visibility-btn" hidden>Ocultar producto</button>
+          <small class="visibility-help">Guarda el cambio de visibilidad inmediatamente, sin eliminar el producto.</small>
         </div>
         <div class="form-col form-col-checkbox">
           <label class="checkbox-label">
