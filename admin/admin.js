@@ -227,6 +227,7 @@ function openNewModal() {
   $("product-id").value = "";
   modalTitle.textContent = "Nuevo producto";
   deleteProductBtn.hidden = true;
+  $("toggle-visibility-btn").hidden = true;
   currentMainImageBlob = null;
   currentExtraImageBlobs = [];
   existingMainImageUrl = "";
@@ -249,6 +250,8 @@ function openEditModal(id) {
   $("product-id").value = id;
   modalTitle.textContent = "Editar producto";
   deleteProductBtn.hidden = false;
+  $("toggle-visibility-btn").hidden = false;
+  updateVisibilityButton(p.estado || "Disponible");
 
   $("f-nombre").value = p.nombre || "";
   $("f-descripcion").value = p.descripcion || "";
@@ -305,13 +308,24 @@ function updateCatalogImagePreview(src) {
 
 function updateCatalogProductPreview() {
   const name = $("f-nombre").value.trim() || "Nombre del producto";
+  const description = $("f-descripcion").value.trim() || "Descripción del producto";
   const amount = $("f-precio").value;
   const currency = $("f-currency").value || "CUP";
+  const unit = $("f-unidad").value;
+  const unitLabel = $("f-unidad-etiqueta").value.trim() || "unidad";
   $("catalog-name-preview").textContent = name;
-  $("catalog-price-preview").textContent = amount ? formatAdminPrice(amount, currency) : "Precio";
+  $("catalog-description-preview").textContent = description;
+  $("catalog-price-preview").textContent = unit === "cotizar"
+    ? "Precio a cotizar"
+    : (amount ? formatAdminPrice(amount, currency) : "Precio") + (unit === "unidad" ? " / " + unitLabel : "");
+  $("catalog-action-preview").innerHTML = unit === "cotizar"
+    ? '<button type="button" class="catalog-preview-add" disabled>Cotizar</button>'
+    : ($("f-estado").value === "Agotado"
+      ? '<button type="button" class="catalog-preview-add" disabled>Agotado</button>'
+      : '<button type="button" disabled>−</button><span>1</span><button type="button" disabled>+</button><button type="button" class="catalog-preview-add" disabled>＋ Agregar</button>');
 }
 
-["f-nombre", "f-precio", "f-currency"].forEach(id => {
+["f-nombre", "f-descripcion", "f-precio", "f-currency", "f-unidad", "f-unidad-etiqueta", "f-estado"].forEach(id => {
   $(id).addEventListener("input", updateCatalogProductPreview);
   $(id).addEventListener("change", updateCatalogProductPreview);
 });
@@ -381,6 +395,49 @@ productForm.addEventListener("submit", async (e) => {
   } finally {
     saveBtn.disabled = false;
     saveBtn.textContent = "Guardar cambios";
+  }
+});
+
+function updateVisibilityButton(state) {
+  const btn = $("toggle-visibility-btn");
+  const hidden = state === "Oculto";
+  btn.textContent = hidden ? "Mostrar producto en la tienda" : "Ocultar producto";
+  btn.classList.toggle("is-hidden", hidden);
+  btn.setAttribute("aria-pressed", String(hidden));
+}
+
+$("toggle-visibility-btn").addEventListener("click", async () => {
+  const id = $("product-id").value;
+  const btn = $("toggle-visibility-btn");
+  if (!id) {
+    $("f-estado").value = $("f-estado").value === "Oculto" ? "Disponible" : "Oculto";
+    updateVisibilityButton($("f-estado").value);
+    updateCatalogProductPreview();
+    showToast("El estado se aplicará cuando guardes el producto.", "success");
+    return;
+  }
+  const product = allProducts.find(p => p.id === id);
+  if (!product) return;
+  const hiding = product.estado !== "Oculto";
+  const nextState = hiding ? "Oculto" : (product.estadoVisiblePrevio || "Disponible");
+  btn.disabled = true;
+  btn.textContent = hiding ? "Ocultando..." : "Mostrando...";
+  try {
+    await updateDoc(doc(db, "products", id), {
+      estado: nextState,
+      estadoVisiblePrevio: hiding ? (product.estado || "Disponible") : null,
+      updatedAt: serverTimestamp()
+    });
+    $("f-estado").value = nextState;
+    updateVisibilityButton(nextState);
+    updateCatalogProductPreview();
+    triggerCatalogRefresh();
+    showToast(hiding ? "Producto ocultado de la tienda ✔" : "Producto visible nuevamente ✔", "success");
+  } catch (err) {
+    showToast("No se pudo cambiar la visibilidad: " + err.message, "error");
+    updateVisibilityButton(product.estado);
+  } finally {
+    btn.disabled = false;
   }
 });
 
