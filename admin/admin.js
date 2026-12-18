@@ -326,8 +326,14 @@ function updateCatalogProductPreview() {
 }
 
 ["f-nombre", "f-descripcion", "f-precio", "f-currency", "f-unidad", "f-unidad-etiqueta", "f-estado"].forEach(id => {
-  $(id).addEventListener("input", updateCatalogProductPreview);
-  $(id).addEventListener("change", updateCatalogProductPreview);
+  $(id).addEventListener("input", () => {
+    updateCatalogProductPreview();
+    if (id === "f-estado") updateVisibilityButton($("f-estado").value);
+  });
+  $(id).addEventListener("change", () => {
+    updateCatalogProductPreview();
+    if (id === "f-estado") updateVisibilityButton($("f-estado").value);
+  });
 });
 
 productForm.addEventListener("submit", async (e) => {
