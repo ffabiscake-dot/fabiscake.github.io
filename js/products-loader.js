@@ -56,10 +56,6 @@ function dispatchProductsReady(products, fromCache, source) {
   window.dispatchEvent(new CustomEvent("products:ready", { detail: { products, fromCache, source } }));
 }
 
-function hasFallback() {
-  return Array.isArray(window.PRODUCTS) && window.PRODUCTS.length > 0;
-}
-
 // La caché es opcional: si no cabe en localStorage (las fotos van
 // incrustadas en base64) se guarda sin fotos, y si tampoco cabe, se omite.
 function saveCache(products) {
@@ -103,15 +99,6 @@ onSnapshot(
     const all = [];
     snapshot.forEach((docSnap) => all.push(mapDoc(docSnap)));
 
-    // Colección realmente vacía: se usa el respaldo (data.js) y se avisa.
-    if (all.length === 0) {
-      console.warn("Firestore no tiene productos. Se muestra el catálogo de respaldo (data.js).");
-      if (hasFallback()) {
-        dispatchProductsReady(window.PRODUCTS, true, "fallback");
-        return;
-      }
-    }
-
     const products = sortProducts(all.filter((p) => !p._hidden));
     saveCache(products);
     dispatchProductsReady(products, false, "firestore");
@@ -121,8 +108,6 @@ onSnapshot(
     const cached = readCache();
     if (cached) {
       dispatchProductsReady(cached, true, "cache");
-    } else if (hasFallback()) {
-      dispatchProductsReady(window.PRODUCTS, true, "fallback");
     } else {
       window.dispatchEvent(new CustomEvent("products:error", { detail: { error: error && (error.code || error.message) } }));
     }
