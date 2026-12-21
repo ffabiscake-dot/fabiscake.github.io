@@ -41,7 +41,6 @@ let activeCat = 'all';
 function saveCart(){ sessionStorage.setItem('fc_cart', JSON.stringify(cart)); renderCart(); }
 
 /* ===================== CARGA DEL CATÁLOGO ===================== */
-const CATALOG_CACHE_KEY = 'fabiscake_products_cache_v8'; // debe coincidir con products-loader.js
 let catalogReady = false;
 let catalogWatchdog = null;
 
@@ -80,23 +79,17 @@ function onCatalogData(detail){
   clearTimeout(catalogWatchdog);
   const src = detail && detail.source;
   setCatalogNotice(
-    src === 'cache' ? 'Mostrando el último catálogo guardado en tu dispositivo; puede no estar actualizado.' :
-    src === 'fallback' ? 'Mostrando un catálogo de respaldo; algunos precios podrían no estar actualizados. Confírmalos por WhatsApp.' : ''
+    src === 'cache' ? 'Mostrando el último catálogo guardado en tu dispositivo; puede no estar actualizado.' : ''
   );
   renderPills();
   renderGrid();
   // Volver a dibujar el carrito con las imágenes recién cargadas.
   renderCart();
 }
-// Si Firestore no responde (o el script de Firebase está bloqueado en la red
-// del visitante) no dejamos "Cargando…" para siempre: caché local → data.js.
+// Si Firestore falla, el loader intentará primero la caché local.
+// Si tampoco existe una copia local, se muestra el aviso de error.
 function catalogFallbackNow(){
-  if(catalogReady) return;
-  let list = null;
-  try { const c = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY) || 'null'); if(Array.isArray(c) && c.length) list = c; } catch(_){}
-  if(list){ window.PRODUCTS = list; onCatalogData({source:'cache'}); return; }
-  if(Array.isArray(window.PRODUCTS) && window.PRODUCTS.length){ onCatalogData({source:'fallback'}); return; }
-  showCatalogError();
+  if(!catalogReady) showCatalogError();
 }
 
 /* ===================== RENDER CATÁLOGO ===================== */
@@ -416,8 +409,7 @@ function renderGallery(){
   initFabWhatsapp();
 
   // El catálogo se pinta cuando products-loader.js entrega los productos de
-  // Firestore (y de nuevo en cada cambio en tiempo real). data.js solo se usa
-  // como respaldo, para no mostrar precios viejos mientras se carga.
+  // Firestore (y de nuevo en cada cambio en tiempo real).
   showCatalogLoading();
   window.addEventListener('products:ready', (e) => onCatalogData(e.detail));
   window.addEventListener('products:error', () => { if(!catalogReady) catalogFallbackNow(); });
