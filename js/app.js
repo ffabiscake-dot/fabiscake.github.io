@@ -65,13 +65,20 @@ function showCatalogLoading(){
   const el = document.getElementById('productGrid');
   if(el) el.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:32px 0;opacity:.7">Cargando catálogo…</p>';
 }
-function showCatalogError(){
+function showCatalogError(errorCode){
   const el = document.getElementById('productGrid');
   if(!el) return;
+  const code = String(errorCode || '').trim().slice(0, 120);
+  const detail = code
+    ? '<p id="catalogErrorDetail" style="opacity:.65;font-size:12px;margin-top:8px">Código de diagnóstico: <code></code></p>'
+    : '';
   el.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:32px 0">' +
     '<p><strong>No pudimos cargar el catálogo.</strong></p>' +
-    '<p style="opacity:.7">Revisa tu conexión e inténtalo de nuevo, o escríbenos por WhatsApp.</p>' +
+    '<p style="opacity:.7">Estamos intentando conectar con el catálogo en línea. Comprueba tu conexión y vuelve a intentarlo.</p>' +
+    detail +
     '<button type="button" class="quote-btn" onclick="location.reload()">Reintentar</button></div>';
+  const codeEl = document.querySelector('#catalogErrorDetail code');
+  if(codeEl) codeEl.textContent = code;
 }
 function onCatalogData(detail){
   if(detail && Array.isArray(detail.products)) window.PRODUCTS = detail.products;
@@ -412,7 +419,12 @@ function renderGallery(){
   // Firestore (y de nuevo en cada cambio en tiempo real).
   showCatalogLoading();
   window.addEventListener('products:ready', (e) => onCatalogData(e.detail));
-  window.addEventListener('products:error', () => { if(!catalogReady) catalogFallbackNow(); });
+  window.addEventListener('products:error', (e) => { if(!catalogReady) showCatalogError(e.detail && e.detail.error); });
+  window.addEventListener('error', (e) => {
+    if(!catalogReady && e.filename && /products-loader\.js|firebase-public\.js/.test(e.filename)) {
+      showCatalogError('No se pudo cargar el módulo de Firebase. Comprueba la conexión a gstatic.com.');
+    }
+  });
   catalogWatchdog = setTimeout(catalogFallbackNow, 8000);
 })();
 
