@@ -45,7 +45,7 @@
     target.innerHTML = products.map(p => {
       const variants = Array.isArray(p.presentations) ? p.presentations.filter(v => Number(v.units) > 0) : [];
       const price = p.unit === "cotizar" ? "Precio a cotizar" : money(p.price, p.currency || "CUP");
-      const stockLabel = Number.isFinite(Number(p.stock)) && p.stock !== null ? (Number(p.stock) > 0 ? Number(p.stock) + " disponibles" : "Agotado") : (p.estado === "Agotado" ? "Agotado" : "Disponible");
+      const stockLabel = p.estado === "Agotado" ? "Agotado" : (Number.isFinite(Number(p.stock)) && p.stock !== null ? (Number(p.stock) > 0 ? Number(p.stock) + " disponibles" : "Agotado") : "Disponible");
       const img = p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<span class="order-product-placeholder">' + esc(p.icon || "🎂") + '</span>';
       const select = variants.length ? '<label class="order-variant-label" for="orderVariant-' + esc(p.row) + '">Presentación</label><select class="order-variant" id="orderVariant-' + esc(p.row) + '" data-variant="' + esc(p.row) + '">' + variants.map(v => '<option value="' + Number(v.units) + '">' + esc(v.title || (v.units + " unidades")) + ' — ' + (v.price == null ? "A cotizar" : money(v.price, v.currency || p.currency || "CUP")) + '</option>').join("") + '</select>' : "";
       const disabled = p.estado === "Agotado" || (p.stock !== null && p.stock !== undefined && p.stock !== "" && Number(p.stock) <= 0);
