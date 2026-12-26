@@ -321,6 +321,7 @@ function closeCart(){ document.getElementById('cartDrawer').classList.remove('op
 /* ===================== MODAL DE PEDIDO ===================== */
 function openOrderModal(){
   closeCart();
+  window.__orderModalReturnFocus=document.activeElement;
   const modal=document.getElementById('orderModal');
   const section=document.getElementById('agenda-pedido');
   if(!modal||!section)return;
@@ -335,7 +336,15 @@ function closeModal(){
   if(!modal||modal.hidden)return;
   modal.hidden=true;
   document.body.classList.remove('order-modal-open');
+  const returnFocus=window.__orderModalReturnFocus;
+  if(returnFocus&&typeof returnFocus.focus==='function')returnFocus.focus();
 }
+document.addEventListener('keydown',function(event){
+  if(event.key==='Escape'){
+    const modal=document.getElementById('orderModal');
+    if(modal&&!modal.hidden)closeModal();
+  }
+});
 
 function quoteWA(productName){
   const msg = encodeURIComponent(`Hola, me gustaría cotizar: ${productName}. ¿Me pueden dar más información?`);
