@@ -208,35 +208,50 @@ function changeCatalogQty(row, delta){
   const current = Math.max(1, parseInt(input.value, 10) || 1);
   input.value = Math.max(1, current + delta);
 }
-function addToCart(row, explicitQty){
+function addToCart(row, explicitQty, presentation){
   const p = (window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
   if(!p || p.estado === 'Agotado') return;
-  let qtyToAdd = Number.isFinite(Number(explicitQty)) && Number(explicitQty) > 0 ? Math.floor(Number(explicitQty)) : 1;
-  if(explicitQty == null){
+  const presentationSize = presentation && Number(presentation.presentationSize) > 0
+    ? Math.floor(Number(presentation.presentationSize)) : 0;
+  const presentationPacks = presentationSize
+    ? Math.max(1, Math.floor(Number(presentation.presentationPacks) || 1)) : 0;
+  const qtyToAdd = presentationSize
+    ? presentationSize * presentationPacks
+    : (Number.isFinite(Number(explicitQty)) && Number(explicitQty) > 0 ? Math.floor(Number(explicitQty)) : 1);
+  if(!presentationSize && explicitQty == null){
     const input = document.getElementById(`qtyinput-${row}`);
     if(input){
-      qtyToAdd = parseInt(input.value, 10);
-      if(!qtyToAdd || qtyToAdd < 1) qtyToAdd = 1;
+      const requestedQty = parseInt(input.value, 10);
+      qtyToAdd = requestedQty > 0 ? requestedQty : 1;
     }
   }
-  const existing = cart.find(i=>String(i.row)===String(p.row));
+  // Separa en el carrito las presentaciones distintas del mismo producto.
+  const existing = cart.find(i=>String(i.row)===String(p.row)&&Number(i.presentationSize||0)===presentationSize);
   if(existing){
     existing.qty += qtyToAdd;
-    // Mantener sincronizados los datos visuales del producto en el carrito.
+    if(presentationSize) existing.presentationPacks = (Number(existing.presentationPacks)||0) + presentationPacks;
     existing.img = p.img || existing.img || '';
     existing.icon = p.icon || existing.icon || '🎂';
     existing.currency = p.currency || 'CUP';
   } else {
-    // Guardar también la imagen permite mostrarla aunque el catálogo tarde
-    // en cargar o el usuario vuelva a abrir el carrito en esta sesión.
-    cart.push({row:p.row, name:p.name, price:p.price, currency:p.currency || 'CUP', unit:p.unit, qty:qtyToAdd, img:p.img || '', icon:p.icon || '🎂'});
+    cart.push({
+      row:p.row, name:p.name, price:p.price, currency:p.currency || 'CUP',
+      unit:p.unit, qty:qtyToAdd, img:p.img || '', icon:p.icon || '🎂',
+      ...(presentationSize ? {presentationSize, presentationPacks} : {})
+    });
   }
   saveCart();
   openCart();
 }
 function changeQty(i, delta){
-  cart[i].qty += delta;
-  if(cart[i].qty<=0) cart.splice(i,1);
+  const item = cart[i];
+  if(!item) return;
+  const packSize = Number(item.presentationSize) > 0 ? Number(item.presentationSize) : 1;
+  const previousPacks = item.presentationSize
+    ? (Number(item.presentationPacks) || Math.round(item.qty / packSize)) : 0;
+  item.qty += delta * packSize;
+  if(item.presentationSize) item.presentationPacks = Math.max(0, previousPacks + delta);
+  if(item.qty<=0 || (item.presentationSize && item.presentationPacks<=0)) cart.splice(i,1);
   saveCart();
 }
 function removeItem(i){ cart.splice(i,1); saveCart(); }
@@ -272,10 +287,11 @@ function renderCart(){
       <div class="meta">
         <h4>${esc(i.name)}</h4>
         <small>${formatPrice(i.price, i.currency || 'CUP')} ${i.unit==='unidad'?'c/u':''}</small>
+        ${i.presentationSize ? `<small class="cart-presentation">${Number(i.presentationPacks)||Math.round(i.qty/i.presentationSize)} ${(Number(i.presentationPacks)||Math.round(i.qty/i.presentationSize))===1?'paquete':'paquetes'} de ${i.presentationSize} unidades</small>` : ''}
         <div class="qty-ctrl">
-          <button onclick="changeQty(${idx},-1)">−</button>
-          <span>${i.qty}</span>
-          <button onclick="changeQty(${idx},1)">+</button>
+          <button onclick="changeQty(${idx},-1)" aria-label="Restar ${i.presentationSize?'un paquete':'una unidad'}">−</button>
+          <span>${i.presentationSize ? (Number(i.presentationPacks)||Math.round(i.qty/i.presentationSize)) : i.qty}</span>
+          <button onclick="changeQty(${idx},1)" aria-label="Sumar ${i.presentationSize?'un paquete':'una unidad'}">+</button>
         </div>
       </div>
       <button class="remove" onclick="removeItem(${idx})">Quitar</button>
@@ -335,7 +351,11 @@ function sendOrder(e){
   }, {});
   let msg = `Hola, deseo realizar el siguiente pedido en Fabi's Cake:%0A%0A*PRODUCTOS*%0A`;
   cart.forEach(i=>{
-    msg += `${i.qty}x ${i.name} ............ ${encodeURIComponent(formatPrice(i.price*i.qty, i.currency || 'CUP'))}%0A`;
+    const packs = Number(i.presentationPacks) || Math.round(i.qty / Number(i.presentationSize || 1));
+    const itemLabel = i.presentationSize
+      ? `${packs} ${packs===1?'paquete':'paquetes'} de ${i.presentationSize} unidades (${i.qty} unidades) de ${i.name}`
+      : `${i.qty}x ${i.name}`;
+    msg += `${itemLabel} ............ ${encodeURIComponent(formatPrice(i.price*i.qty, i.currency || 'CUP'))}%0A`;
   });
   msg += `%0A*TOTALES POR MONEDA*%0A`;
   Object.entries(totalsByCurrency).forEach(([currency, total]) => {
