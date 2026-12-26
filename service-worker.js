@@ -8,7 +8,7 @@
 //   - Página offline de fallback
 // ============================================================
 
-const CACHE_VERSION = "v27";
+const CACHE_VERSION = "v28";
 const CACHE_STATIC = `fabiscake-static-${CACHE_VERSION}`;
 const CACHE_PAGES  = `fabiscake-pages-${CACHE_VERSION}`;
 const CACHE_IMAGES = `fabiscake-images-${CACHE_VERSION}`;
@@ -66,10 +66,20 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  const url = new URL(req.url);
+  if (!req) return;
+
+  // Las extensiones del navegador y otros esquemas no HTTP no pertenecen
+  // a la caché de Fabi's Cake. Se dejan pasar sin interceptar.
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (_) {
+    return;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
+  if (req.method !== "GET") return;
 
   if (NEVER_CACHE.some(domain => url.hostname.includes(domain))) return;
-  if (req.method !== "GET") return;
 
   if (req.destination === "image" || url.pathname.match(/\.(jpg|jpeg|png|gif|webp|svg|ico)$/i)) {
     event.respondWith(cacheFirstWithFallback(req, CACHE_IMAGES));
@@ -90,6 +100,18 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(staleWhileRevalidate(req, CACHE_STATIC));
 });
 
+async function safeCachePut(cache, request, response) {
+  try {
+    const url = new URL(request.url);
+    if ((url.protocol !== "http:" && url.protocol !== "https:") ||
+        request.method !== "GET" || !response || !response.ok) return;
+    await cache.put(request, response.clone());
+  } catch (_) {
+    // Algunas solicitudes del navegador no son almacenables; no deben
+    // interrumpir la carga de la página ni producir rechazos sin capturar.
+  }
+}
+
 async function cacheFirstWithFallback(request, cacheName) {
   const cached = await caches.match(request);
   if (cached) return cached;
@@ -97,7 +119,7 @@ async function cacheFirstWithFallback(request, cacheName) {
     const response = await fetch(request);
     if (response.ok) {
       const cache = await caches.open(cacheName);
-      cache.put(request, response.clone());
+      await safeCachePut(cache, request, response);
     }
     return response;
   } catch (err) {
@@ -118,8 +140,8 @@ async function cacheFirstWithFallback(request, cacheName) {
 async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
-  const fetchPromise = fetch(request).then(response => {
-    if (response.ok) cache.put(request, response.clone());
+  const fetchPromise = fetch(request).then(async response => {
+    if (response.ok) await safeCachePut(cache, request, response);
     return response;
   }).catch(() => cached);
   return cached || fetchPromise;
