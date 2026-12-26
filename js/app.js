@@ -38,7 +38,7 @@ const SERVICES = [
 let cart = JSON.parse(sessionStorage.getItem('fc_cart') || '[]');
 let activeCat = 'all';
 
-function saveCart(){ sessionStorage.setItem('fc_cart', JSON.stringify(cart)); renderCart(); }
+function saveCart(){ sessionStorage.setItem('fc_cart', JSON.stringify(cart)); renderCart(); window.dispatchEvent(new Event('fc-cart-updated')); }
 
 /* ===================== CARGA DEL CATÁLOGO ===================== */
 let catalogReady = false;
@@ -225,7 +225,7 @@ function changeCatalogQty(row, delta){
   const current = Math.max(1, parseInt(input.value, 10) || 1);
   input.value = Math.max(1, current + delta);
 }
-function addToCart(row, explicitQty, presentation){
+function addToCart(row, explicitQty, presentation, options){
   const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
   if(!p||p.estado==="Agotado")return;
   const presentationSize=presentation&&Number(presentation.presentationSize)>0?Math.floor(Number(presentation.presentationSize)):0;
@@ -238,7 +238,7 @@ function addToCart(row, explicitQty, presentation){
   const existing=cart.find(i=>String(i.row)===String(p.row)&&Number(i.presentationSize||0)===presentationSize);
   if(existing){existing.qty+=qtyToAdd;if(presentationSize)existing.presentationPacks=(Number(existing.presentationPacks)||0)+presentationPacks;existing.name=itemName;existing.price=itemPrice;existing.currency=itemCurrency||"CUP";existing.img=p.img||existing.img||"";existing.icon=p.icon||existing.icon||"🎂";}
   else cart.push({row:p.row,name:itemName,price:itemPrice,currency:itemCurrency||"CUP",unit:presentationSize?"paquete":p.unit,qty:qtyToAdd,img:p.img||"",icon:p.icon||"🎂",...(presentationSize?{presentationSize,presentationPacks}:{})});
-  saveCart();openCart();
+  saveCart();if(!(options&&options.silent))openCart();
 }
 function changeQty(i, delta){
   const item = cart[i];
@@ -270,8 +270,8 @@ function renderCart(){
     if(p){
       const selectedVariant=i.presentationSize?(p.presentations||[]).find(v=>Number(v.units)===Number(i.presentationSize)):null;
       const updates=i.presentationSize
-        ? {...(selectedVariant?{name:selectedVariant.title||i.name,price:selectedVariant.price==null?i.price:Number(selectedVariant.price),currency:selectedVariant.currency||i.currency||"CUP"}:{}),img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"}
-        : {name:p.name,price:p.price,currency:p.currency||"CUP",unit:p.unit,img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"};
+        ? {...(selectedVariant?{name:i.quoteOnly?i.name:(selectedVariant.title||i.name),price:i.quoteOnly?0:(selectedVariant.price==null?i.price:Number(selectedVariant.price)),currency:selectedVariant.currency||i.currency||"CUP"}:{}),img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"}
+        : (i.quoteOnly ? {name:i.name,price:0,currency:i.currency||p.currency||"CUP",unit:"cotizar",img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"} : {name:p.name,price:p.price,currency:p.currency||"CUP",unit:p.unit,img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"});
       for(const [key,value] of Object.entries(updates)){if(i[key]!==value){i[key]=value;cartUpdated=true;}}
     }
     // Usar el mismo archivo de imagen que la tarjeta del catálogo.
@@ -284,7 +284,7 @@ function renderCart(){
       <div class="ico">${media}</div>
       <div class="meta">
         <h4>${esc(i.name)}</h4>
-        <small>${formatPrice(i.price, i.currency || 'CUP')} ${i.presentationSize?'/ paquete':(i.unit==='unidad'?'c/u':'')}</small>
+        <small>${i.unit==='cotizar'?'Precio pendiente de cotización':formatPrice(i.price, i.currency || 'CUP')+' '+(i.presentationSize?'/ paquete':(i.unit==='unidad'?'c/u':''))}</small>
         ${i.presentationSize ? `<small class="cart-presentation">${Number(i.presentationPacks)||Math.round(i.qty/i.presentationSize)} ${(Number(i.presentationPacks)||Math.round(i.qty/i.presentationSize))===1?'paquete':'paquetes'} de ${i.presentationSize} unidades</small>` : ''}
         <div class="qty-ctrl">
           <button onclick="changeQty(${idx},-1)" aria-label="Restar ${i.presentationSize?'un paquete':'una unidad'}">−</button>
@@ -299,6 +299,7 @@ function renderCart(){
     try { sessionStorage.setItem('fc_cart', JSON.stringify(cart)); } catch(_) {}
   }
   const totalsByCurrency = cart.reduce((totals, item) => {
+    if(item.unit === 'cotizar') return totals;
     const currency = item.currency || 'CUP';
     const packs = item.presentationSize ? (Number(item.presentationPacks)||Math.round(item.qty/item.presentationSize)) : item.qty;
     totals[currency] = (totals[currency] || 0) + item.price * packs;
@@ -319,68 +320,15 @@ function closeCart(){ document.getElementById('cartDrawer').classList.remove('op
 
 /* ===================== MODAL DE PEDIDO ===================== */
 function openOrderModal(){
-  if(cart.length===0){ alert('Agrega al menos un producto al carrito antes de continuar.'); return; }
   closeCart();
-  document.getElementById('orderModal').classList.add('open');
-  document.getElementById('overlay').classList.add('open');
-  const today = new Date(); today.setDate(today.getDate()+3);
-  document.getElementById('f_date').min = today.toISOString().split('T')[0];
+  const section=document.getElementById('agenda-pedido');
+  if(section){section.scrollIntoView({behavior:'smooth',block:'start'});if(window.FabisOrderSystem)window.FabisOrderSystem.refresh();}
 }
-function closeModal(){ document.getElementById('orderModal').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+function closeModal(){ /* El formulario ahora forma parte de la página; no se abre ninguna ventana modal. */ }
 
 function sendOrder(e){
-  e.preventDefault();
-  const name = document.getElementById('f_name').value.trim();
-  const recipientName = document.getElementById('f_recipient_name').value.trim();
-  const phone = document.getElementById('f_phone').value.trim();
-  const email = document.getElementById('f_email').value;
-  const date = document.getElementById('f_date').value;
-  const time = document.getElementById('f_time').value;
-  const ampm = document.getElementById('f_ampm').value;
-  const address = document.getElementById('f_address').value;
-  const city = document.getElementById('f_city').value;
-  const eventType = document.getElementById('f_event').value;
-  const guests = document.getElementById('f_guests').value;
-  const delivery = document.getElementById('f_delivery').value;
-  const notes = document.getElementById('f_notes').value;
-
-  const totalsByCurrency = cart.reduce((totals, item) => {
-    const currency = item.currency || 'CUP';
-    const packs = item.presentationSize ? (Number(item.presentationPacks)||Math.round(item.qty/item.presentationSize)) : item.qty;
-    totals[currency] = (totals[currency] || 0) + item.price * packs;
-    return totals;
-  }, {});
-  let msg = `Hola, deseo realizar el siguiente pedido en Fabi's Cake:%0A%0A*PRODUCTOS*%0A`;
-  cart.forEach(i=>{
-    const packs = Number(i.presentationPacks) || Math.round(i.qty / Number(i.presentationSize || 1));
-    const itemLabel = i.presentationSize
-      ? `${packs} ${packs===1?'paquete':'paquetes'} de ${i.presentationSize} unidades (${i.qty} unidades) de ${i.name}`
-      : `${i.qty}x ${i.name}`;
-    const lineTotal=i.price*(i.presentationSize?(Number(i.presentationPacks)||Math.round(i.qty/i.presentationSize)):i.qty);
-    msg += `${itemLabel} ............ ${encodeURIComponent(formatPrice(lineTotal, i.currency || 'CUP'))}%0A`;
-  });
-  msg += `%0A*TOTALES POR MONEDA*%0A`;
-  Object.entries(totalsByCurrency).forEach(([currency, total]) => {
-    msg += `Total ${currency}: ${encodeURIComponent(formatPrice(total, currency))}%0A`;
-  });
-  msg += `%0A`;
-  msg += `*DATOS DEL PEDIDO*%0A`;
-  msg += `Cliente que realiza el pedido: ${name}%0A`;
-  msg += `Persona que recibe el pedido: ${recipientName}%0A`;
-  msg += `Teléfono de contacto del comprador: ${phone}%0A`;
-  if(email) msg += `Correo del comprador: ${email}%0A`;
-  msg += `Fecha del evento: ${date}%0A`;
-  msg += `Hora: ${time} ${ampm}%0A`;
-  msg += `Tipo de evento: ${eventType}%0A`;
-  if(guests) msg += `Invitados: ${guests}%0A`;
-  msg += `Entrega: ${delivery}%0A`;
-  msg += `Dirección: ${address}, ${city}%0A`;
-  if(notes) msg += `Observaciones: ${notes}%0A`;
-  msg += `%0AEsperamos confirmación del pedido. Gracias.`;
-
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
-  cart = []; saveCart(); closeModal();
-  return false;
+  if(e) e.preventDefault();
+  return window.FabisOrderSystem ? window.FabisOrderSystem.submit(e) : false;
 }
 
 function quoteWA(productName){
@@ -474,3 +422,24 @@ function initFabWhatsapp(){
   fab.addEventListener('blur', hideTooltip);
   fab.addEventListener('mouseleave', hideTooltip);
 }
+
+
+/* ===================== PUENTE SEGURO PARA AGENDA DE PEDIDOS ===================== */
+window.FabisCakeCart = {
+  snapshot: () => cart.map(item => ({...item})),
+  add: (row, qty, presentation) => addToCart(row, qty, presentation, {silent:true}),
+  addQuote: (row, presentation) => {
+    const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
+    if(!p||p.estado==="Agotado")return false;
+    const variant=presentation&&Number(presentation.presentationSize)>0?presentation:null;
+    const size=variant?Number(variant.presentationSize):0;
+    const found=cart.find(i=>String(i.row)===String(p.row)&&i.unit==="cotizar"&&Number(i.presentationSize||0)===size);
+    if(found){found.qty+=size||1;if(size)found.presentationPacks=(Number(found.presentationPacks)||1)+1;}
+    else cart.push({row:p.row,name:variant?(variant.presentationTitle||p.name):p.name,price:0,currency:variant?(variant.presentationCurrency||p.currency||"CUP"):(p.currency||"CUP"),unit:"cotizar",qty:size||1,img:p.img||"",icon:p.icon||"🎂",quoteOnly:true,...(variant?{presentationSize:size,presentationPacks:1}:{})});
+    saveCart();return true;
+  },
+  changeQty: (index, delta) => { changeQty(index, delta); },
+  remove: (index) => { removeItem(index); },
+  clear: () => { cart=[];saveCart(); },
+  product: (row) => (window.PRODUCTS||[]).find(x=>String(x.row)===String(row))||null
+};

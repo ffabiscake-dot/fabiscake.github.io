@@ -8,7 +8,7 @@
 //   - Página offline de fallback
 // ============================================================
 
-const CACHE_VERSION = "v33";
+const CACHE_VERSION = "v34";
 const CACHE_STATIC = `fabiscake-static-${CACHE_VERSION}`;
 const CACHE_PAGES  = `fabiscake-pages-${CACHE_VERSION}`;
 const CACHE_IMAGES = `fabiscake-images-${CACHE_VERSION}`;
@@ -18,6 +18,7 @@ const CORE_ASSETS = [
   "./index.html",
   "./css/style.css",
   "./js/app.js",
+  "./js/order-system.js",
   "./js/site.js",
   "./js/firebase-config.js",
   "./js/firebase-public.js",

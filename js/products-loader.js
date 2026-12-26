@@ -102,6 +102,7 @@ function mapDoc(docSnap) {
     imagenes: extraImages,
     presentations,
     estado: typeof data.estado === "string" ? data.estado : "Disponible",
+    stock: data.stock === null || data.stock === undefined || data.stock === "" || !Number.isFinite(Number(data.stock)) ? null : Math.max(0, Number(data.stock)),
     destacado: !!data.destacado,
     orden: typeof data.orden === "number" && Number.isFinite(data.orden) ? data.orden : null,
     _created: createdSeconds,
