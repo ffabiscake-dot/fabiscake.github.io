@@ -1106,7 +1106,19 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .pd-related{padding:0 24px 26px}.pd-related h3{font-size:20px}.pd-related-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.pd-related-card{min-width:0;border:1px solid var(--border);border-radius:12px;padding:9px;cursor:pointer;background:var(--bg)}.pd-related-card img{width:100%;aspect-ratio:1;object-fit:contain;background:#f7f5f5;border-radius:8px}.pd-related-card strong{display:block;font-size:12px;line-height:1.35;margin:7px 0}.pd-related-card span{font-size:12px;font-weight:700;color:#781b37}
 .pd-zoom{position:fixed;inset:0;z-index:1600;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:20px;cursor:zoom-out}.pd-zoom img{max-width:95vw;max-height:92dvh;object-fit:contain}
 .pd-toast{position:fixed;z-index:1700;left:50%;bottom:25px;transform:translateX(-50%);background:#65152d;color:white;padding:12px 18px;border-radius:30px;font-size:13px;box-shadow:0 8px 30px #0003}
-@media(min-width:768px) and (max-width:1023px){.pd-layout{gap:20px;padding:20px}.pd-main-image{height:360px}.pd-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:768px) and (max-width:1023px){
+  /* iPad y tabletas en vertical: ficha completa, sin desbordamiento horizontal */
+  .product-detail-overlay{align-items:stretch;justify-content:center;padding:0}
+  .product-detail{width:100%;max-width:900px;height:100dvh;max-height:100dvh;margin:0 auto;border-radius:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+  .pd-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:18px 24px 20px}
+  .pd-gallery,.pd-info{width:100%;min-width:0}
+  .pd-main-image{width:100%;height:auto;aspect-ratio:4/3;min-height:260px;max-height:44dvh}
+  .pd-thumbs{max-width:100%;overflow-x:auto}
+  .pd-title{font-size:clamp(26px,3.8vw,34px)}
+  .pd-sections{padding:0 24px 22px}
+  .pd-related{padding:0 24px 26px}
+  .pd-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media(max-width:767px){
  .product-detail-overlay{inset:0;padding:0;display:block;background:var(--bg);backdrop-filter:none}
  .product-detail{width:100vw;height:100vh;height:100dvh;max-height:none;border:0;border-radius:0;overflow-y:auto;overscroll-behavior:contain}
