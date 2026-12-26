@@ -7,7 +7,7 @@
 <title>Panel de Administración · Fabi's Cake</title>
 <link rel="icon" href="../assets/logo.jpg">
 <meta name="theme-color" content="#E84393">
-<link rel="stylesheet" href="admin.css?v=14">
+<link rel="stylesheet" href="admin.css?v=15">
 </head>
 <body>
 
@@ -41,18 +41,6 @@
   </header>
 
   <main class="admin-main">
-
-    <!-- Gestión de moneda y tasas de cambio -->
-    <section class="currency-panel" aria-labelledby="currency-title">
-      <div class="currency-panel-heading"><div><h2 id="currency-title">Monedas y conversión</h2><p>Cada producto guarda su propio importe y moneda. Aquí configuras la moneda predeterminada para productos nuevos y las tasas del conversor informativo.</p></div></div>
-      <div class="currency-fields">
-        <div><label for="currency-display">Moneda predeterminada para productos nuevos</label><select id="currency-display" class="input"><option value="CUP">CUP · Peso cubano</option><option value="USD">USD · Dólar estadounidense</option><option value="EUR">EUR · Euro</option></select></div>
-        <div><label for="currency-usd-rate">1 USD equivale a (CUP)</label><input id="currency-usd-rate" class="input" type="number" min="0.000001" step="any" placeholder="Ej. 970"></div>
-        <div><label for="currency-eur-rate">1 EUR equivale a (CUP)</label><input id="currency-eur-rate" class="input" type="number" min="0.000001" step="any" placeholder="Ej. 1050"></div>
-      </div>
-      <button id="currency-save" class="btn btn-primary" type="button">Guardar configuración</button>
-      <div class="currency-converter"><h3>Conversor de importes</h3><div class="currency-converter-fields"><input id="convert-amount" class="input" type="number" min="0" step="any" value="5000" aria-label="Importe a convertir"><select id="convert-from" class="input" aria-label="Moneda de origen"><option>CUP</option><option>USD</option><option>EUR</option></select><span>→</span><select id="convert-to" class="input" aria-label="Moneda de destino"><option>USD</option><option>CUP</option><option>EUR</option></select></div><p id="convert-result" class="currency-result" aria-live="polite">Introduce las tasas para calcular.</p><p class="currency-note">Ejemplo: 5.000 CUP ÷ tasa USD = importe en USD. La conversión es informativa y no modifica los precios guardados.</p></div>
-    </section>
 
     <!-- Barra de acciones: buscar, filtrar, agregar -->
     <div class="toolbar">
@@ -293,6 +281,6 @@
 <!-- ================= TOAST ================= -->
 <div id="toast" class="toast" hidden></div>
 
-<script type="module" src="admin.js?v=15"></script>
+<script type="module" src="admin.js?v=16"></script>
 </body>
 </html>
