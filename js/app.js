@@ -96,7 +96,24 @@ function onCatalogData(detail){
 // Si Firestore falla, el loader intentará primero la caché local.
 // Si tampoco existe una copia local, se muestra el aviso de error.
 function catalogFallbackNow(){
-  if(!catalogReady) showCatalogError();
+  if(catalogReady) return;
+  // Si products-loader.js no pudo importar Firebase/gstatic, usar la última
+  // copia local válida que dejó una visita anterior.
+  try {
+    const raw = localStorage.getItem('fabiscake_products_cache_v9');
+    const cached = raw ? JSON.parse(raw) : null;
+    if(Array.isArray(cached) && cached.some(p => p && typeof p === 'object' && p.row != null)){
+      onCatalogData({
+        products: cached.filter(p => p && typeof p === 'object' && p.row != null),
+        fromCache: true,
+        source: 'cache'
+      });
+      return;
+    }
+  } catch(error) {
+    console.warn('No se pudo recuperar el catálogo guardado localmente.', error);
+  }
+  showCatalogError('Firestore no respondió y este dispositivo no tiene una copia local del catálogo.');
 }
 
 /* ===================== RENDER CATÁLOGO ===================== */

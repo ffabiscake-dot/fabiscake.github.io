@@ -36,51 +36,76 @@ function normalizeLoaderName(value) {
 function roundPackagePrice(amount, units) {
   return Math.round((Number(amount) * Number(units) / 25 + Number.EPSILON) * 100) / 100;
 }
+
 function mapDoc(docSnap) {
-  const d = docSnap.data();
-  const productName = d.nombre || "";
-  const rawPresentations = Array.isArray(d.presentaciones) ? d.presentaciones : [];
+  const data = docSnap && typeof docSnap.data === "function" ? (docSnap.data() || {}) : {};
+  const productName = typeof data.nombre === "string"
+    ? data.nombre.trim()
+    : (typeof data.name === "string" ? data.name.trim() : "");
+  if (!productName) throw new Error("Documento sin nombre de producto");
+
+  // Un elemento nulo o mal formado en presentaciones no debe detener
+  // la carga de toda la colección.
+  const rawPresentations = (Array.isArray(data.presentaciones) ? data.presentaciones : [])
+    .filter(item => item && typeof item === "object" && !Array.isArray(item));
   const normalizedName = normalizeLoaderName(productName);
   const isProportional25 = PROPORTIONAL_25_PRODUCTS.some(label => normalizedName.includes(label));
-  const hasRequiredSizes = [25,30,40].every(size => rawPresentations.some(v => Number(v.unidades) === size));
-  const basePresentation = rawPresentations.find(v => Number(v.unidades) === 25);
+  const hasRequiredSizes = [25,30,40].every(size => rawPresentations.some(item => Number(item.unidades) === size));
+  const basePresentation = rawPresentations.find(item => Number(item.unidades) === 25);
   const basePriceRaw = basePresentation?.precio;
   const basePrice = basePriceRaw === "" || basePriceRaw === null || basePriceRaw === undefined ? NaN : Number(basePriceRaw);
   const baseCurrency = ["CUP","USD","EUR"].includes(basePresentation?.currency) ? basePresentation.currency : "CUP";
-  const presentations = rawPresentations.map(v => {
-    const units = Number(v.unidades) || 0;
+
+  const presentations = rawPresentations.map(item => {
+    const units = Number(item.unidades);
+    if (!Number.isInteger(units) || units <= 0) return null;
+    const savedPrice = item.precio === null || item.precio === undefined || item.precio === "" ? null : Number(item.precio);
     const autoPrice = isProportional25 && hasRequiredSizes && (units === 30 || units === 40);
-    const savedPrice = v.precio === null || v.precio === undefined || v.precio === "" ? null : Number(v.precio);
     const price = autoPrice
       ? (Number.isFinite(basePrice) && basePrice >= 0 ? roundPackagePrice(basePrice, units) : null)
-      : savedPrice;
+      : (Number.isFinite(savedPrice) && savedPrice >= 0 ? savedPrice : null);
     return {
       units,
-      title: v.nombre || "",
-      description: v.descripcion || "",
+      title: typeof item.nombre === "string" && item.nombre.trim()
+        ? item.nombre.trim()
+        : productName + " (" + units + " unidades)",
+      description: typeof item.descripcion === "string" ? item.descripcion.trim() : "",
       price,
-      currency: autoPrice ? baseCurrency : (["CUP","USD","EUR"].includes(v.currency) ? v.currency : "CUP"),
+      currency: autoPrice ? baseCurrency : (["CUP","USD","EUR"].includes(item.currency) ? item.currency : "CUP"),
       autoPrice
     };
-  });
+  }).filter(Boolean);
+
+  const imageCandidates = [data.imagenPrincipal, data.imagen, data.img, data.image];
+  const mainImage = imageCandidates.find(value => typeof value === "string" && value.trim()) || "";
+  const extraImages = Array.isArray(data.imagenes)
+    ? data.imagenes.filter(value => typeof value === "string" && value.trim())
+    : [];
+  const category = Array.isArray(data.categoria)
+    ? data.categoria.filter(value => typeof value === "string")
+    : (typeof data.categoria === "string" && data.categoria.trim() ? data.categoria : "cakes");
+  const createdSeconds = data.createdAt && typeof data.createdAt.seconds === "number"
+    ? data.createdAt.seconds
+    : null;
+
   return {
-    row: docSnap.id,
+    row: String(docSnap.id),
     name: productName,
-    desc: d.descripcion || "",
-    price: Number(d.precio) || 0,
-    currency: ["CUP", "USD", "EUR"].includes(d.currency) ? d.currency : "CUP",
-    unit: d.unidad || "unidad",
-    unit_label: d.unidadEtiqueta || null,
-    img: d.imagenPrincipal || d.imagen || d.img || d.image || "",
-    icon: d.icono || "🎂",
-    cat: d.categoria || "cakes",
-    imagenes: Array.isArray(d.imagenes) ? d.imagenes : [],
+    desc: typeof data.descripcion === "string" ? data.descripcion : "",
+    price: Number.isFinite(Number(data.precio)) ? Number(data.precio) : 0,
+    currency: ["CUP","USD","EUR"].includes(data.currency) ? data.currency : "CUP",
+    unit: typeof data.unidad === "string" ? data.unidad : "unidad",
+    unit_label: typeof data.unidadEtiqueta === "string" ? data.unidadEtiqueta : null,
+    img: mainImage,
+    icon: typeof data.icono === "string" && data.icono ? data.icono : "🎂",
+    cat: category,
+    imagenes: extraImages,
     presentations,
-    estado: d.estado || "Disponible",
-    destacado: !!d.destacado,
-    orden: typeof d.orden === "number" ? d.orden : null,
-    _created: d.createdAt && typeof d.createdAt.seconds === "number" ? d.createdAt.seconds : null,
-    _hidden: isHiddenProduct(d)
+    estado: typeof data.estado === "string" ? data.estado : "Disponible",
+    destacado: !!data.destacado,
+    orden: typeof data.orden === "number" && Number.isFinite(data.orden) ? data.orden : null,
+    _created: createdSeconds,
+    _hidden: isHiddenProduct(data)
   };
 }
 
@@ -115,38 +140,126 @@ function readCache() {
   }
 }
 
+
 try {
+  const obsoleteKeys = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key && key.startsWith("fabiscake_products_cache_") && key !== CACHE_KEY) {
-      localStorage.removeItem(key);
-    }
+    if (key && key.startsWith("fabiscake_products_cache_") && key !== CACHE_KEY) obsoleteKeys.push(key);
   }
+  obsoleteKeys.forEach(key => localStorage.removeItem(key));
 } catch (_) {}
 
-// ============================================================
-// LISTENER DE FIRESTORE EN TIEMPO REAL (todos los documentos)
-// ============================================================
-onSnapshot(
-  collection(db, "products"),
-  (snapshot) => {
-    const all = [];
-    snapshot.forEach((docSnap) => all.push(mapDoc(docSnap)));
+function useCachedProducts(source = "cache") {
+  const cached = readCache();
+  if (!cached || !cached.length) return false;
+  dispatchProductsReady(cached, true, source);
+  return true;
+}
 
-    const products = sortProducts(all.filter((p) => !p._hidden));
-    saveCache(products);
-    dispatchProductsReady(products, false, "firestore");
-  },
-  (error) => {
-    console.error("Error leyendo Firestore:", error && error.code, error && error.message);
-    const cached = readCache();
-    if (cached) {
-      dispatchProductsReady(cached, true, "cache");
-    } else {
-      window.dispatchEvent(new CustomEvent("products:error", { detail: { error: error && (error.code || error.message) } }));
-    }
+let productsUnsubscribe = null;
+let productsRetryTimer = null;
+let productsRetryDelay = 2000;
+
+function scheduleProductsRetry(error) {
+  if (productsRetryTimer) return;
+  if (productsUnsubscribe) {
+    try { productsUnsubscribe(); } catch (_) {}
+    productsUnsubscribe = null;
   }
-);
+  const delay = productsRetryDelay;
+  const code = String(error && error.code || "");
+  productsRetryDelay = (code === "permission-denied" || code === "unauthenticated")
+    ? 60000
+    : Math.min(productsRetryDelay * 2, 30000);
+  console.warn("Se reintentará conectar con Firestore en " + delay + " ms.", code || (error && error.message) || "");
+  productsRetryTimer = setTimeout(() => {
+    productsRetryTimer = null;
+    startProductsListener();
+  }, delay);
+}
+
+function handleProductsSnapshot(snapshot) {
+  try {
+    // Firestore puede emitir primero una instantánea local vacía antes de
+    // completar la lectura del servidor. No reemplazar con ella el catálogo guardado.
+    if (snapshot.metadata && snapshot.metadata.fromCache && snapshot.empty) {
+      useCachedProducts("cache");
+      return;
+    }
+
+    const all = [];
+    const invalidIds = [];
+    snapshot.forEach(docSnap => {
+      try {
+        all.push(mapDoc(docSnap));
+      } catch (error) {
+        invalidIds.push(docSnap && docSnap.id ? docSnap.id : "(sin ID)");
+        console.error("Se omitió un producto mal formado:", docSnap && docSnap.id, error);
+      }
+    });
+
+    // Si todos los documentos son inválidos, conservar la última copia útil.
+    if (snapshot.size > 0 && all.length === 0 && invalidIds.length) {
+      console.error("Firestore devolvió documentos, pero ninguno pudo convertirse en producto.", invalidIds);
+      if (!useCachedProducts("cache")) {
+        window.dispatchEvent(new CustomEvent("products:error", {
+          detail: { error: "invalid-product-documents" }
+        }));
+      }
+      return;
+    }
+
+    const products = sortProducts(all.filter(product => !product._hidden));
+    if (invalidIds.length) {
+      console.warn("Catálogo cargado parcialmente. Documentos omitidos:", invalidIds);
+    }
+    saveCache(products);
+    productsRetryDelay = 2000;
+    dispatchProductsReady(products, !!(snapshot.metadata && snapshot.metadata.fromCache),
+      snapshot.metadata && snapshot.metadata.fromCache ? "cache" : "firestore");
+  } catch (error) {
+    console.error("Error procesando la respuesta de Firestore:", error);
+    if (!useCachedProducts("cache")) {
+      window.dispatchEvent(new CustomEvent("products:error", {
+        detail: { error: error && (error.code || error.message) || "catalog-processing-error" }
+      }));
+    }
+    scheduleProductsRetry(error);
+  }
+}
+
+function handleProductsError(error) {
+  console.error("Error leyendo Firestore:", error && error.code, error && error.message);
+  if (!useCachedProducts("cache")) {
+    window.dispatchEvent(new CustomEvent("products:error", {
+      detail: { error: error && (error.code || error.message) || "firestore-unavailable" }
+    }));
+  }
+  scheduleProductsRetry(error);
+}
+
+// Mostrar la última copia local inmediatamente mientras Firestore conecta.
+// Firestore sigue siendo la fuente principal y sustituirá la caché al responder.
+useCachedProducts("cache");
+
+function startProductsListener() {
+  try {
+    if (productsUnsubscribe) {
+      try { productsUnsubscribe(); } catch (_) {}
+      productsUnsubscribe = null;
+    }
+    productsUnsubscribe = onSnapshot(
+      collection(db, "products"),
+      handleProductsSnapshot,
+      handleProductsError
+    );
+  } catch (error) {
+    handleProductsError(error);
+  }
+}
+
+startProductsListener();
 
 // ============================================================
 // SINCRONIZACIÓN ENTRE PESTAÑAS (se conserva)
