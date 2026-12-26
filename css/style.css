@@ -1577,3 +1577,22 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 640px) {
   #catalogo .card-media { padding: 9px; }
 }
+
+
+/* ===== PRESENTACIONES POR PAQUETE EN LA FICHA DE PRODUCTO ===== */
+.pd-presentation{margin:16px 0 10px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--bg)}
+.pd-presentation[hidden]{display:none!important}
+.pd-presentation-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.pd-presentation-head strong{font-size:14px;color:var(--text)}
+.pd-presentation-head span{font-size:11px;color:var(--text-muted)}
+.pd-presentation-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pd-presentation-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:66px;padding:9px 5px;border:1px solid var(--border);border-radius:11px;background:transparent;color:var(--text);cursor:pointer;transition:border-color .15s,background .15s}
+.pd-presentation-option strong{font-size:19px;line-height:1.1;color:#781b37}
+.pd-presentation-option span{font-size:11px;color:var(--text-muted)}
+.pd-presentation-option[aria-pressed=true]{border:2px solid #8d1838;background:rgba(141,24,56,.08);box-shadow:0 0 0 2px rgba(141,24,56,.08)}
+.pd-presentation-option:disabled{opacity:.4;cursor:not-allowed}
+.pd-presentation-summary{display:flex;flex-wrap:wrap;gap:6px 12px;margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--text-muted)}
+.pd-presentation-summary strong{color:#781b37}
+.pd-presentation-summary em{flex-basis:100%;font-style:normal;color:#b42335}
+.cart-presentation{display:block;margin-top:4px;color:var(--text-muted);font-size:11px}
+@media(max-width:767px){.pd-presentation{margin:12px 0}.pd-presentation-head{align-items:flex-start;flex-direction:column;gap:3px}.pd-presentation-option{min-height:62px}}
