@@ -101,7 +101,10 @@
       const isQuote = item.unit === "cotizar" || !Number.isFinite(price) || price <= 0;
       if (isQuote) quoteItems++;
       else totals[item.currency || "CUP"] = (totals[item.currency || "CUP"] || 0) + price * qty;
-      return '<div class="order-summary-item"><span>' + esc(item.name) + ' × ' + qty + '</span><b>' + (isQuote ? "A cotizar" : money(price * qty, item.currency || "CUP")) + '</b></div>';
+      const custom = state.custom[keyOf(item)] || {};
+      const customText = Object.entries(custom).filter(([,value]) => String(value || "").trim()).map(([key,value]) => key.replace(/-/g," ") + ": " + value).join(" · ");
+      const image = item.img ? '<img src="' + esc(item.img) + '" alt="" loading="lazy">' : '<span class="order-summary-placeholder">🎂</span>';
+      return '<div class="order-summary-item">' + image + '<div class="order-summary-meta"><span>' + esc(item.name) + ' × ' + qty + '</span><small>Precio unitario: ' + (isQuote ? "A cotizar" : money(price, item.currency || "CUP")) + '</small>' + (customText ? '<small>Personalización: ' + esc(customText) + '</small>' : '') + '</div><b>' + (isQuote ? "A cotizar" : money(price * qty, item.currency || "CUP")) + '</b></div>';
     }).join("");
     totalsTarget.innerHTML = Object.entries(totals).map(([currency, amount]) => '<div class="order-total-row"><span>Subtotal ' + currency + '</span><b>' + money(amount, currency) + '</b></div>').join("") +
       (quoteItems ? '<div class="order-total-row"><span>Productos pendientes de cotización</span><b>' + quoteItems + '</b></div>' : "") +
@@ -201,6 +204,7 @@
       const item = cart()[Number(match[1])]; if (!item) return;
       const fieldName = match[2], custom = getCustom(item);
       custom[fieldName] = e.target.value;
+      renderSummary();
     });
     document.querySelectorAll('input[name="orderDelivery"]').forEach(input => input.addEventListener("change", updateDelivery));
     $("orderEventType").addEventListener("change", () => { $("orderOtherEventWrap").hidden = field("orderEventType") !== "Otro"; });
