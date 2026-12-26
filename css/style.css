@@ -1749,3 +1749,13 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media(max-width:767px) and (max-height:680px){
   .product-detail .pd-main-image img{max-height:48dvh}
 }
+
+
+/* Ocultar WhatsApp flotante mientras la ficha de producto está abierta en pantallas táctiles */
+@media(max-width:1023px){
+  body.product-detail-open #fabWhatsapp{
+    display:none!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+}

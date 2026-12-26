@@ -71,7 +71,7 @@
   updateSelectedPresentation();
  }
  function toast(msg){const t=document.createElement("div");t.className="pd-toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
- function close(){if(modal.hidden)return;modal.hidden=true;document.body.style.overflow="";if(focusReturn)focusReturn.focus(); }
+ function close(){if(modal.hidden)return;modal.hidden=true;document.body.classList.remove("product-detail-open");document.body.style.overflow="";if(focusReturn)focusReturn.focus(); }
  function setImage(i){const src=images[i];if(!src)return;$("pdMain").innerHTML='<img src="'+esc(src)+'" alt="'+esc(current.name||"Fotografía del producto")+'" fetchpriority="high">';$("pdThumbs").querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)))}
  function open(row,trigger){
   const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));if(!p)return;current=p;focusReturn=trigger||document.activeElement;qty=1;
@@ -104,6 +104,7 @@
   // Abrir siempre al principio de la ficha; enfocar el botón de compra hacía saltar la vista móvil hacia abajo.
   detailPanel.scrollTop=0;
   modal.hidden=false;
+  document.body.classList.add("product-detail-open");
   document.body.style.overflow="hidden";
   detailPanel.scrollTop=0;
   detailPanel.focus({preventScroll:true});
