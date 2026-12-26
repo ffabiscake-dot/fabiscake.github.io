@@ -215,7 +215,7 @@ function addToCart(row, explicitQty, presentation){
     ? Math.floor(Number(presentation.presentationSize)) : 0;
   const presentationPacks = presentationSize
     ? Math.max(1, Math.floor(Number(presentation.presentationPacks) || 1)) : 0;
-  const qtyToAdd = presentationSize
+  let qtyToAdd = presentationSize
     ? presentationSize * presentationPacks
     : (Number.isFinite(Number(explicitQty)) && Number(explicitQty) > 0 ? Math.floor(Number(explicitQty)) : 1);
   if(!presentationSize && explicitQty == null){
