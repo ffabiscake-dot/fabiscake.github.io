@@ -330,8 +330,9 @@ function closeModal(){ document.getElementById('orderModal').classList.remove('o
 
 function sendOrder(e){
   e.preventDefault();
-  const name = document.getElementById('f_name').value;
-  const phone = document.getElementById('f_phone').value;
+  const name = document.getElementById('f_name').value.trim();
+  const recipientName = document.getElementById('f_recipient_name').value.trim();
+  const phone = document.getElementById('f_phone').value.trim();
   const email = document.getElementById('f_email').value;
   const date = document.getElementById('f_date').value;
   const time = document.getElementById('f_time').value;
@@ -364,9 +365,10 @@ function sendOrder(e){
   });
   msg += `%0A`;
   msg += `*DATOS DEL PEDIDO*%0A`;
-  msg += `Cliente: ${name}%0A`;
-  msg += `Teléfono: ${phone}%0A`;
-  if(email) msg += `Correo: ${email}%0A`;
+  msg += `Cliente que realiza el pedido: ${name}%0A`;
+  msg += `Persona que recibe el pedido: ${recipientName}%0A`;
+  msg += `Teléfono de contacto del comprador: ${phone}%0A`;
+  if(email) msg += `Correo del comprador: ${email}%0A`;
   msg += `Fecha del evento: ${date}%0A`;
   msg += `Hora: ${time} ${ampm}%0A`;
   msg += `Tipo de evento: ${eventType}%0A`;

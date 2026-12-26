@@ -342,8 +342,9 @@
     <form id="orderForm" onsubmit="return sendOrder(event)">
       <div class="form-grid">
         <div class="full"><label>Nombre completo *</label><input required id="f_name" placeholder="Tu nombre"></div>
-        <div><label>Teléfono *</label><input required id="f_phone" placeholder="+53 5..."></div>
-        <div><label>Correo</label><input id="f_email" type="email" placeholder="tucorreo@mail.com"></div>
+        <div><label>Teléfono de contacto del comprador *</label><input required id="f_phone" autocomplete="tel" placeholder="+53 5..."></div>
+        <div><label>Correo del comprador (opcional)</label><input id="f_email" type="email" autocomplete="email" placeholder="tucorreo@mail.com"></div>
+        <div class="full"><label for="f_recipient_name">Nombre de la persona que recibe el pedido *</label><input required id="f_recipient_name" name="recipient_name" autocomplete="name" placeholder="Nombre y apellidos de quien recibirá el pedido"></div>
         <div><label>Fecha del evento *</label><input required id="f_date" type="date"></div>
         <div>
           <label>Hora de entrega *</label>
@@ -378,7 +379,7 @@
 
 <script src="js/site.js?v=6"></script>
 <script type="module" src="js/products-loader.js?v=17"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/app.js?v=18"></script>
 <script src="js/product-detail.js?v=8"></script>
 <script>
 if ('serviceWorker' in navigator) {
