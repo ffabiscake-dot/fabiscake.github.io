@@ -17,3 +17,7 @@ El flujo web no adjunta archivos al mensaje prellenado de WhatsApp. El formulari
 
 ## Presentación como ventana flotante
 El formulario completo se presenta dentro de `#orderModal`, una ventana flotante centrada con fondo oscurecido. Se abre desde el enlace "Agenda tu pedido" y desde los accesos que invocan `openOrderModal()`. Puede cerrarse con el botón ✕, tocando el fondo exterior o pulsando Escape. En móviles ocupa la pantalla para facilitar el uso y mantiene el desplazamiento dentro de la ventana; al cerrarse devuelve el foco al control que la abrió. El formulario ya no se muestra como una sección insertada entre las secciones públicas.
+
+
+## Diseño simplificado
+Se eliminaron del formulario flotante el selector de catálogo, la personalización por producto, los campos de evento y las observaciones extensas. Los productos se agregan y ajustan desde el catálogo y el carrito habitual. En la ventana flotante solo se completan los datos del cliente, la entrega y el resumen de compra.
