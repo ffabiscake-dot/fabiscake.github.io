@@ -337,3 +337,7 @@ html, body { width:100%; max-width:100%; overflow-x:hidden; }
 .presentations-help{display:block;margin-top:10px}
 @media(max-width:900px){.presentation-admin-row{grid-template-columns:repeat(2,minmax(0,1fr))}.presentation-admin-row .presentation-description-field{grid-column:1/-1}.presentation-admin-row [data-pres-remove]{justify-self:start}}
 @media(max-width:560px){.presentations-admin{padding:12px}.presentations-admin-heading{flex-direction:column}.presentation-admin-row{grid-template-columns:1fr 1fr}.presentation-admin-row label:nth-child(2),.presentation-admin-row .presentation-description-field{grid-column:1/-1}.presentation-admin-row [data-pres-remove]{grid-column:1/-1;width:100%}}
+
+/* Precio automático para paquetes de 30 y 40 unidades */
+.presentation-admin-row .is-auto-price{background:#f7f1f3;border-color:#d9c0c8;color:#6c263e;font-weight:800;cursor:not-allowed}
+.presentation-admin-row [data-pres-price-note]{display:block;min-height:13px;margin-top:4px;color:#8d4960;font-size:10px;font-weight:500;line-height:1.3}

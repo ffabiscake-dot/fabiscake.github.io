@@ -63,41 +63,104 @@ function suggestedPresentations(product) {
     currency:["CUP","USD","EUR"].includes(product?.currency) ? product.currency : "CUP"
   }));
 }
+
+function isProportional25Product() {
+  const name = normalizeAdminProductName($("f-nombre").value);
+  return PRESENTATION_PACK_25.some(item => name.includes(item));
+}
+function roundPresentationPrice(amount, units) {
+  return Math.round((Number(amount) * Number(units) / 25 + Number.EPSILON) * 100) / 100;
+}
+function updateAutoPresentationPrices() {
+  const rows = [...$("presentations-list").querySelectorAll(".presentation-admin-row")];
+  const baseRow = isProportional25Product()
+    ? rows.find(row => Number(row.querySelector("[data-pres-units]").value) === 25)
+    : null;
+  const basePriceInput = baseRow?.querySelector("[data-pres-price]");
+  const baseCurrency = baseRow?.querySelector("[data-pres-currency]")?.value || "CUP";
+  const basePriceText = basePriceInput?.value.trim() || "";
+  const basePrice = basePriceText === "" ? NaN : Number(basePriceText);
+
+  rows.forEach(row => {
+    const units = Number(row.querySelector("[data-pres-units]").value);
+    const priceInput = row.querySelector("[data-pres-price]");
+    const currencyInput = row.querySelector("[data-pres-currency]");
+    const note = row.querySelector("[data-pres-price-note]");
+    const automatic = !!baseRow && (units === 30 || units === 40);
+
+    priceInput.readOnly = automatic;
+    priceInput.classList.toggle("is-auto-price", automatic);
+    currencyInput.disabled = automatic;
+    if (note) {
+      note.textContent = automatic
+        ? "Calculado automáticamente desde 25 unidades"
+        : (baseRow && units === 25 ? "Precio base para calcular 30 y 40 unidades" : "");
+    }
+
+    if (automatic) {
+      currencyInput.value = baseCurrency;
+      priceInput.value = Number.isFinite(basePrice) && basePrice >= 0
+        ? roundPresentationPrice(basePrice, units).toFixed(2)
+        : "";
+    }
+  });
+}
 function addPresentationRow(presentation = {}) {
   const row = document.createElement("div");
   row.className = "presentation-admin-row";
   row.innerHTML = `
     <label>Unidades por paquete<input class="input" type="number" min="1" step="1" data-pres-units placeholder="Ej. 6"></label>
     <label>Nombre de la variante<input class="input" type="text" maxlength="140" data-pres-name placeholder="Ej. Cerveza Cristal (6 x 355 ml)"></label>
-    <label>Precio del paquete<input class="input" type="number" min="0" step="0.01" data-pres-price placeholder="Introduce el precio"></label>
+    <label>Precio del paquete<input class="input" type="number" min="0" step="0.01" data-pres-price placeholder="Introduce el precio"><small data-pres-price-note></small></label>
     <label>Moneda<select class="input" data-pres-currency><option value="CUP">CUP</option><option value="USD">USD</option><option value="EUR">EUR</option></select></label>
     <label class="presentation-description-field">Descripción breve (opcional)<input class="input" type="text" maxlength="220" data-pres-description placeholder="Ej. 6 latas de 355 ml"></label>
     <button type="button" class="btn btn-danger btn-sm" data-pres-remove aria-label="Eliminar presentación">Eliminar</button>`;
-  row.querySelector("[data-pres-units]").value = presentation.unidades ?? "";
+  const unitsInput = row.querySelector("[data-pres-units]");
+  const priceInput = row.querySelector("[data-pres-price]");
+  const currencyInput = row.querySelector("[data-pres-currency]");
+  unitsInput.value = presentation.unidades ?? "";
   row.querySelector("[data-pres-name]").value = presentation.nombre || "";
-  row.querySelector("[data-pres-price]").value = presentation.precio == null ? "" : presentation.precio;
-  row.querySelector("[data-pres-currency]").value = ["CUP","USD","EUR"].includes(presentation.currency) ? presentation.currency : "CUP";
+  priceInput.value = presentation.precio == null ? "" : presentation.precio;
+  currencyInput.value = ["CUP","USD","EUR"].includes(presentation.currency) ? presentation.currency : "CUP";
   row.querySelector("[data-pres-description]").value = presentation.descripcion || "";
-  row.querySelector("[data-pres-remove]").addEventListener("click", () => { row.remove(); updatePresentationsEmptyState(); });
+  unitsInput.addEventListener("input", updateAutoPresentationPrices);
+  priceInput.addEventListener("input", updateAutoPresentationPrices);
+  currencyInput.addEventListener("change", updateAutoPresentationPrices);
+  row.querySelector("[data-pres-remove]").addEventListener("click", () => {
+    row.remove();
+    updatePresentationsEmptyState();
+    updateAutoPresentationPrices();
+  });
   $("presentations-list").appendChild(row);
   updatePresentationsEmptyState();
+  updateAutoPresentationPrices();
 }
 function renderPresentationRows(rows = []) {
   $("presentations-list").replaceChildren();
   rows.forEach(addPresentationRow);
   updatePresentationsEmptyState();
+  updateAutoPresentationPrices();
 }
 function updatePresentationsEmptyState() {
   $("presentations-empty").hidden = $("presentations-list").children.length > 0;
 }
 function collectPresentations() {
+  updateAutoPresentationPrices();
   const rows = [...$("presentations-list").querySelectorAll(".presentation-admin-row")];
   const result = [], usedSizes = new Set();
+  const proportional = isProportional25Product();
+  const baseRow = proportional
+    ? rows.find(row => Number(row.querySelector("[data-pres-units]").value) === 25)
+    : null;
+  const basePriceText = baseRow?.querySelector("[data-pres-price]")?.value.trim() || "";
+  const basePrice = basePriceText === "" ? NaN : Number(basePriceText);
+  const baseCurrency = baseRow?.querySelector("[data-pres-currency]")?.value || "CUP";
+
   for (const row of rows) {
     const unitsRaw = row.querySelector("[data-pres-units]").value.trim();
     const name = row.querySelector("[data-pres-name]").value.trim();
     const priceRaw = row.querySelector("[data-pres-price]").value.trim();
-    const currency = row.querySelector("[data-pres-currency]").value;
+    const currencyInput = row.querySelector("[data-pres-currency]");
     const description = row.querySelector("[data-pres-description]").value.trim();
     if (!unitsRaw && !name && !priceRaw && !description) continue;
     const units = Number(unitsRaw);
@@ -105,11 +168,26 @@ function collectPresentations() {
     if (!name) throw new Error("Escribe el nombre que verá el cliente para cada presentación.");
     if (usedSizes.has(units)) throw new Error("No repitas la cantidad de unidades en las presentaciones.");
     usedSizes.add(units);
+
+    const automatic = !!baseRow && (units === 30 || units === 40);
     let price = null;
-    if (priceRaw !== "") { price = Number(priceRaw); if (!Number.isFinite(price) || price < 0) throw new Error("El precio de cada presentación debe ser un número válido mayor o igual que cero."); }
-    result.push({unidades:units,nombre:name,descripcion,precio:price,currency});
+    if (automatic) {
+      if (Number.isFinite(basePrice) && basePrice >= 0) price = roundPresentationPrice(basePrice, units);
+    } else if (priceRaw !== "") {
+      price = Number(priceRaw);
+      if (!Number.isFinite(price) || price < 0) throw new Error("El precio de cada presentación debe ser un número válido mayor o igual que cero.");
+    }
+    result.push({
+      unidades: units,
+      nombre: name,
+      descripcion: description,
+      precio: price,
+      currency: automatic ? baseCurrency : currencyInput.value,
+      precioAutomatico: automatic,
+      precioBaseUnidades: automatic ? 25 : null
+    });
   }
-  return result.sort((a,b)=>a.unidades-b.unidades);
+  return result.sort((a,b) => a.unidades - b.unidades);
 }
 
 
@@ -412,6 +490,7 @@ function updateCatalogProductPreview() {
       const suggestions = suggestedPresentations({ nombre: $("f-nombre").value, currency: $("f-currency").value });
       if (suggestions.length) renderPresentationRows(suggestions);
     }
+    if (id === "f-nombre") updateAutoPresentationPrices();
     updateCatalogProductPreview();
     if (id === "f-estado") updateVisibilityButton($("f-estado").value);
   });

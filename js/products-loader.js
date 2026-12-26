@@ -17,7 +17,7 @@
 import { db, collection, doc, onSnapshot } from "./firebase-public.js";
 import { isHiddenProduct, sortProducts } from "./products-model.js";
 
-const CACHE_KEY = "fabiscake_products_cache_v8"; // app.js usa la misma clave
+const CACHE_KEY = "fabiscake_products_cache_v9"; // Nueva caché: precios proporcionales recalculados
 const REFRESH_BROADCAST_KEY = "fabiscake_sync_refresh";
 const BROADCAST_CHANNEL_NAME = "fabiscake_products_sync";
 
@@ -28,11 +28,44 @@ try {
   console.warn("BroadcastChannel no soportado; se usa localStorage como respaldo");
 }
 
+
+const PROPORTIONAL_25_PRODUCTS = ["cangrejitos","pan dulce","pastisetas","pasteles rellenos","panes buffet","pastelito","bunuelos","croqueta","donas de chocolate","empanaditas","churros","palitroques","tequenos"];
+function normalizeLoaderName(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+function roundPackagePrice(amount, units) {
+  return Math.round((Number(amount) * Number(units) / 25 + Number.EPSILON) * 100) / 100;
+}
 function mapDoc(docSnap) {
   const d = docSnap.data();
+  const productName = d.nombre || "";
+  const rawPresentations = Array.isArray(d.presentaciones) ? d.presentaciones : [];
+  const normalizedName = normalizeLoaderName(productName);
+  const isProportional25 = PROPORTIONAL_25_PRODUCTS.some(label => normalizedName.includes(label));
+  const hasRequiredSizes = [25,30,40].every(size => rawPresentations.some(v => Number(v.unidades) === size));
+  const basePresentation = rawPresentations.find(v => Number(v.unidades) === 25);
+  const basePriceRaw = basePresentation?.precio;
+  const basePrice = basePriceRaw === "" || basePriceRaw === null || basePriceRaw === undefined ? NaN : Number(basePriceRaw);
+  const baseCurrency = ["CUP","USD","EUR"].includes(basePresentation?.currency) ? basePresentation.currency : "CUP";
+  const presentations = rawPresentations.map(v => {
+    const units = Number(v.unidades) || 0;
+    const autoPrice = isProportional25 && hasRequiredSizes && (units === 30 || units === 40);
+    const savedPrice = v.precio === null || v.precio === undefined || v.precio === "" ? null : Number(v.precio);
+    const price = autoPrice
+      ? (Number.isFinite(basePrice) && basePrice >= 0 ? roundPackagePrice(basePrice, units) : null)
+      : savedPrice;
+    return {
+      units,
+      title: v.nombre || "",
+      description: v.descripcion || "",
+      price,
+      currency: autoPrice ? baseCurrency : (["CUP","USD","EUR"].includes(v.currency) ? v.currency : "CUP"),
+      autoPrice
+    };
+  });
   return {
     row: docSnap.id,
-    name: d.nombre || "",
+    name: productName,
     desc: d.descripcion || "",
     price: Number(d.precio) || 0,
     currency: ["CUP", "USD", "EUR"].includes(d.currency) ? d.currency : "CUP",
@@ -42,13 +75,7 @@ function mapDoc(docSnap) {
     icon: d.icono || "🎂",
     cat: d.categoria || "cakes",
     imagenes: Array.isArray(d.imagenes) ? d.imagenes : [],
-    presentations: Array.isArray(d.presentaciones) ? d.presentaciones.map(v => ({
-      units: Number(v.unidades) || 0,
-      title: v.nombre || "",
-      description: v.descripcion || "",
-      price: v.precio === null || v.precio === undefined || v.precio === "" ? null : Number(v.precio),
-      currency: ["CUP","USD","EUR"].includes(v.currency) ? v.currency : "CUP"
-    })) : [],
+    presentations,
     estado: d.estado || "Disponible",
     destacado: !!d.destacado,
     orden: typeof d.orden === "number" ? d.orden : null,
