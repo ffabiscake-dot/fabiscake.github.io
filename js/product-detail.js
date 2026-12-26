@@ -14,7 +14,7 @@
  <article class="product-detail" role="dialog" aria-modal="true" aria-labelledby="pdTitle">
   <header class="pd-header"><button class="pd-head-btn" data-close type="button">← Regresar</button><div class="pd-header-actions"><button class="pd-head-btn" data-close type="button" aria-label="Cerrar ficha">✕ Cerrar</button></div></header>
   <div class="pd-layout"><section class="pd-gallery" aria-label="Fotografías del producto"><div class="pd-main-image" id="pdMain"></div><div class="pd-thumbs" id="pdThumbs"></div></section>
-  <section class="pd-info"><span class="pd-kicker">Fabi's Cake · Catálogo</span><h2 class="pd-title" id="pdTitle"></h2><div class="pd-meta" id="pdMeta"></div><p class="pd-desc" id="pdDesc"></p><div class="pd-price-line" id="pdPrice"></div><div class="pd-presentation" id="pdPresentation" hidden><div class="pd-presentation-head"><strong>Elige tu presentación</strong><span>Unidades por paquete</span></div><div class="pd-presentation-options" id="pdPresentationOptions" role="group" aria-label="Presentación del producto"></div><p class="pd-presentation-summary" id="pdPresentationSummary" aria-live="polite"></p></div><p class="pd-stock" id="pdStock"></p>
+  <section class="pd-info"><span class="pd-kicker">Fabi's Cake · Catálogo</span><h2 class="pd-title" id="pdTitle"></h2><div class="pd-meta" id="pdMeta"></div><p class="pd-desc" id="pdDesc"></p><div class="pd-price-line" id="pdPrice"></div><div class="pd-presentation" id="pdPackagePicker" hidden><div class="pd-presentation-head"><strong>Elige tu presentación</strong><span>Unidades por paquete</span></div><div class="pd-presentation-options" id="pdPackageOptions" role="group" aria-label="Presentación del producto"></div><p class="pd-presentation-summary" id="pdPackageSummary" aria-live="polite"></p></div><p class="pd-stock" id="pdStock"></p>
   <div class="pd-qty-row"><span class="pd-qty-label" id="pdQtyLabel">Cantidad</span><div class="pd-qty"><button type="button" id="pdMinus" aria-label="Restar cantidad">−</button><output id="pdQty">1</output><button type="button" id="pdPlus" aria-label="Sumar cantidad">+</button></div></div>
   <div class="pd-actions"><button class="pd-add" id="pdAdd" type="button">Agregar al carrito</button><button class="pd-buy" id="pdBuy" type="button">Comprar ahora</button></div><button class="pd-fav" id="pdFav" type="button">♡ Añadir a favoritos</button></section></div>
   <section class="pd-sections"><div class="pd-section"><h3>Descripción completa</h3><p id="pdFullDesc"></p></div><div class="pd-section"><h3>Características y especificaciones</h3><p id="pdSpecs"></p></div><div class="pd-section"><h3>Presentación y disponibilidad</h3><p id="pdPresentation"></p></div></section>
@@ -43,11 +43,11 @@
   const unavailable=maxPacks<1;
   const packagePrice=current.unit==="unidad"?formatPrice(price*size,currency):"Consultar";
   const totalPrice=current.unit==="unidad"?formatPrice(price*units,currency):"A confirmar";
-  $("pdPresentationSummary").innerHTML='<span>Por paquete: <strong>'+packagePrice+'</strong></span><span>'+packs+' '+(packs===1?'paquete':'paquetes')+' · '+units+' unidades</span><span>Total estimado: <strong>'+totalPrice+'</strong></span>'+(unavailable?'<em>No hay existencias suficientes para esta presentación.</em>':"");
+  $("pdPackageSummary").innerHTML='<span>Por paquete: <strong>'+packagePrice+'</strong></span><span>'+packs+' '+(packs===1?'paquete':'paquetes')+' · '+units+' unidades</span><span>Total estimado: <strong>'+totalPrice+'</strong></span>'+(unavailable?'<em>No hay existencias suficientes para esta presentación.</em>':"");
   $("pdAdd").disabled=$("pdBuy").disabled=unavailable||$("pdStock").classList.contains("out");
  }
  function renderPresentationPicker(){
-  const wrap=$("pdPresentation"),options=$("pdPresentationOptions");
+  const wrap=$("pdPackagePicker"),options=$("pdPackageOptions");
   $("pdQtyLabel").textContent=presentationOptions.length?"Paquetes":"Cantidad";
   if(!presentationOptions.length){wrap.hidden=true;return;}
   wrap.hidden=false;
