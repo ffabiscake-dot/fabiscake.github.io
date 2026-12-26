@@ -48,7 +48,7 @@
       const stockLabel = Number.isFinite(Number(p.stock)) && p.stock !== null ? (Number(p.stock) > 0 ? Number(p.stock) + " disponibles" : "Agotado") : (p.estado === "Agotado" ? "Agotado" : "Disponible");
       const img = p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<span class="order-product-placeholder">' + esc(p.icon || "🎂") + '</span>';
       const select = variants.length ? '<label class="order-variant-label" for="orderVariant-' + esc(p.row) + '">Presentación</label><select class="order-variant" id="orderVariant-' + esc(p.row) + '" data-variant="' + esc(p.row) + '">' + variants.map(v => '<option value="' + Number(v.units) + '">' + esc(v.title || (v.units + " unidades")) + ' — ' + (v.price == null ? "A cotizar" : money(v.price, v.currency || p.currency || "CUP")) + '</option>').join("") + '</select>' : "";
-      const disabled = p.estado === "Agotado";
+      const disabled = p.estado === "Agotado" || (p.stock !== null && p.stock !== undefined && p.stock !== "" && Number(p.stock) <= 0);
       return '<article class="order-product-card"><div class="order-product-image">' + img + '</div><div class="order-product-info"><h4>' + esc(p.name) + '</h4><p>' + esc(p.desc || "") + '</p><strong>' + price + '</strong>' + (stockLabel === "Agotado" ? '<span class="order-stock out">Agotado</span>' : '<span class="order-stock">' + esc(stockLabel) + '</span>') + select + '<button type="button" class="order-add-product" data-add-product="' + esc(p.row) + '"' + (disabled ? " disabled" : "") + '>' + (disabled ? "No disponible" : "＋ Agregar al pedido") + '</button></div></article>';
     }).join("");
   }
@@ -183,7 +183,7 @@
       if (variants.length && select) {
         const variant = variants.find(v => Number(v.units) === Number(select.value));
         if (variant && variant.price != null && Number.isFinite(Number(variant.price))) cartApi().add(row, 1, {presentationSize:variant.units,presentationPacks:1,presentationTitle:variant.title,presentationPrice:Number(variant.price),presentationCurrency:variant.currency || product.currency || "CUP"});
-        else cartApi().addQuote(row);
+        else cartApi().addQuote(row, variant);
       } else if (product.unit === "cotizar") cartApi().addQuote(row);
       else cartApi().add(row, 1);
       refresh();
@@ -196,6 +196,7 @@
     });
     $("orderCartItems").addEventListener("input", e => {
       const key = e.target.dataset.customKey; if (!key) return;
+      state.reviewReady = false; $("orderReviewPanel").hidden = true;
       const match = key.match(/^oc-(\d+)-(.+)$/); if (!match) return;
       const item = cart()[Number(match[1])]; if (!item) return;
       const fieldName = match[2], custom = getCustom(item);
@@ -206,6 +207,8 @@
     $("orderReviewButton").addEventListener("click", submit);
     $("orderSendButton").addEventListener("click", sendToWhatsApp);
     $("orderPageForm").addEventListener("submit", submit);
+    $("orderPageForm").addEventListener("input", () => { state.reviewReady = false; $("orderReviewPanel").hidden = true; });
+    $("orderPageForm").addEventListener("change", () => { state.reviewReady = false; $("orderReviewPanel").hidden = true; });
     const min = new Date(); min.setDate(min.getDate() + 3);
     const localMin = [min.getFullYear(), String(min.getMonth()+1).padStart(2,"0"), String(min.getDate()).padStart(2,"0")].join("-");
     $("orderDate").min = localMin;

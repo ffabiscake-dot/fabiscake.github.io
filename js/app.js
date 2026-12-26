@@ -270,8 +270,8 @@ function renderCart(){
     if(p){
       const selectedVariant=i.presentationSize?(p.presentations||[]).find(v=>Number(v.units)===Number(i.presentationSize)):null;
       const updates=i.presentationSize
-        ? {...(selectedVariant?{name:selectedVariant.title||i.name,price:selectedVariant.price==null?i.price:Number(selectedVariant.price),currency:selectedVariant.currency||i.currency||"CUP"}:{}),img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"}
-        : {name:p.name,price:p.price,currency:p.currency||"CUP",unit:p.unit,img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"};
+        ? {...(selectedVariant?{name:i.quoteOnly?i.name:(selectedVariant.title||i.name),price:i.quoteOnly?0:(selectedVariant.price==null?i.price:Number(selectedVariant.price)),currency:selectedVariant.currency||i.currency||"CUP"}:{}),img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"}
+        : (i.quoteOnly ? {name:i.name,price:0,currency:i.currency||p.currency||"CUP",unit:"cotizar",img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"} : {name:p.name,price:p.price,currency:p.currency||"CUP",unit:p.unit,img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"});
       for(const [key,value] of Object.entries(updates)){if(i[key]!==value){i[key]=value;cartUpdated=true;}}
     }
     // Usar el mismo archivo de imagen que la tarjeta del catálogo.
@@ -483,9 +483,11 @@ window.FabisCakeCart = {
   addQuote: (row) => {
     const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
     if(!p||p.estado==="Agotado")return false;
-    const found=cart.find(i=>String(i.row)===String(p.row)&&i.unit==="cotizar");
-    if(found)found.qty+=1;
-    else cart.push({row:p.row,name:p.name,price:0,currency:p.currency||"CUP",unit:"cotizar",qty:1,img:p.img||"",icon:p.icon||"🎂"});
+    const variant=presentation&&Number(presentation.presentationSize)>0?presentation:null;
+    const size=variant?Number(variant.presentationSize):0;
+    const found=cart.find(i=>String(i.row)===String(p.row)&&i.unit==="cotizar"&&Number(i.presentationSize||0)===size);
+    if(found){found.qty+=size||1;if(size)found.presentationPacks=(Number(found.presentationPacks)||1)+1;}
+    else cart.push({row:p.row,name:variant?(variant.presentationTitle||p.name):p.name,price:0,currency:p.currency||"CUP",unit:"cotizar",qty:size||1,img:p.img||"",icon:p.icon||"🎂",quoteOnly:true,...(variant?{presentationSize:size,presentationPacks:1}:{})});
     saveCart();return true;
   },
   changeQty: (index, delta) => { changeQty(index, delta); },
