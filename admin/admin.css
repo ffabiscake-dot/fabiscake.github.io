@@ -341,3 +341,23 @@ html, body { width:100%; max-width:100%; overflow-x:hidden; }
 /* Precio automático para paquetes de 30 y 40 unidades */
 .presentation-admin-row .is-auto-price{background:#f7f1f3;border-color:#d9c0c8;color:#6c263e;font-weight:800;cursor:not-allowed}
 .presentation-admin-row [data-pres-price-note]{display:block;min-height:13px;margin-top:4px;color:#8d4960;font-size:10px;font-weight:500;line-height:1.3}
+
+/* Editor de presentaciones visible y fácil de modificar */
+.presentations-admin{display:block!important;position:relative;margin:0 0 22px;padding:20px;border:2px solid #ead0d8;border-radius:16px;background:#fffafb}
+.presentations-admin-heading{align-items:flex-start}
+.presentations-admin-heading h3{font-size:19px}
+.presentations-admin-heading p{max-width:760px;font-size:13px;line-height:1.55}
+.presentations-example{margin-top:8px!important;padding:8px 10px;border-radius:9px;background:#f8edf1;color:#6d243e!important}
+.presentations-admin-heading #add-presentation-btn{flex:0 0 auto;min-height:42px}
+.presentations-list{display:grid;gap:12px}
+.presentation-admin-row{grid-template-columns:minmax(82px,.55fr) minmax(230px,1.8fr) minmax(140px,.9fr) minmax(95px,.55fr) minmax(180px,1.2fr) auto;align-items:end;padding:14px;border:1px solid #e8cfd7;border-radius:12px;box-shadow:0 2px 8px rgba(90,25,48,.04)}
+.presentation-admin-row label{font-size:12px;gap:6px}
+.presentation-admin-row .input{min-height:43px;font-size:13px}
+.presentation-admin-row [data-pres-units]{font-weight:800;text-align:center}
+.presentation-admin-row [data-pres-price]{font-weight:800;color:#701c3a}
+.presentation-admin-row [data-pres-name]{font-weight:600}
+.presentation-admin-row .pres-remove{min-height:43px;padding:8px 12px}
+.presentations-help{margin-top:12px;padding-top:10px;border-top:1px solid #ecdde2;font-size:12px}
+.presentation-admin-row [data-pres-price-note]{display:block;min-height:13px;margin-top:3px;color:#8d4960;font-size:10px;line-height:1.25}
+@media(max-width:1050px){.presentation-admin-row{grid-template-columns:95px minmax(190px,1.6fr) minmax(130px,1fr) 90px}.presentation-admin-row .pres-description-field{grid-column:2/4}.presentation-admin-row .pres-remove{grid-column:4;grid-row:2;align-self:end}}
+@media(max-width:700px){.presentations-admin{padding:14px}.presentation-admin-row{grid-template-columns:1fr 1fr}.presentation-admin-row .pres-title-field,.presentation-admin-row .pres-description-field{grid-column:1/-1}.presentation-admin-row .pres-remove{grid-column:1/-1;grid-row:auto;width:100%}.presentations-admin-heading{gap:12px}}

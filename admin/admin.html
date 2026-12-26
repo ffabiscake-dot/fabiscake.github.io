@@ -7,7 +7,7 @@
 <title>Panel de Administración · Fabi's Cake</title>
 <link rel="icon" href="../assets/logo.jpg">
 <meta name="theme-color" content="#E84393">
-<link rel="stylesheet" href="admin.css?v=13">
+<link rel="stylesheet" href="admin.css?v=14">
 </head>
 <body>
 
@@ -82,6 +82,16 @@
     <form id="product-form" class="modal-body">
       <input type="hidden" id="product-id">
 
+      <section class="presentations-admin" aria-labelledby="presentations-admin-title">
+        <div class="presentations-admin-heading">
+          <div><h3 id="presentations-admin-title">Presentaciones: cantidades, títulos y precios</h3><p>Añade o modifica cada variante aquí. Puedes cambiar libremente la cantidad de unidades, el título que verá el cliente, el precio y la moneda.</p><p class="presentations-example">Ejemplo: <strong>Cerveza Cristal · 6 unidades de 250 ml</strong> — <strong>USD 8,00</strong>.</p></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="add-presentation-btn">+ Añadir cantidad / presentación</button>
+        </div>
+        <div id="presentations-list" class="presentations-list"></div>
+        <p id="presentations-empty" class="presentations-empty">Este producto no tiene presentaciones configuradas. Puedes añadirlas aquí o usar las sugeridas al escribir el nombre del producto.</p>
+        <small class="presentations-help">En repostería y buffet, 25 unidades es el precio base y 30 / 40 se calculan automáticamente. En bebidas y otros productos, cada cantidad tiene su precio independiente.</small>
+      </section>
+
       <section class="product-image-editor" aria-labelledby="product-image-title">
         <div class="image-editor-heading">
           <div>
@@ -153,15 +163,7 @@
         </div>
       </div>
 
-      <section class="presentations-admin" aria-labelledby="presentations-admin-title">
-        <div class="presentations-admin-heading">
-          <div><h3 id="presentations-admin-title">Presentaciones y precios por paquete</h3><p>En estos productos, el precio de 25 unidades es la base. Los paquetes de 30 y 40 unidades se calculan automáticamente y conservan la misma moneda.</p></div>
-          <button type="button" class="btn btn-secondary btn-sm" id="add-presentation-btn">+ Añadir presentación</button>
-        </div>
-        <div id="presentations-list" class="presentations-list"></div>
-        <p id="presentations-empty" class="presentations-empty">Este producto no tiene presentaciones configuradas. Puedes añadirlas aquí o usar las sugeridas al escribir el nombre del producto.</p>
-        <small class="presentations-help">Edita el precio de 25 unidades. Los importes de 30 y 40 se actualizan proporcionalmente: 30 = base × 1,2 y 40 = base × 1,6.</small>
-      </section>
+
 
       <label for="f-categoria">Categoría</label>
       <select id="f-categoria" class="input" required>
@@ -291,6 +293,6 @@
 <!-- ================= TOAST ================= -->
 <div id="toast" class="toast" hidden></div>
 
-<script type="module" src="admin.js?v=14"></script>
+<script type="module" src="admin.js?v=15"></script>
 </body>
 </html>
