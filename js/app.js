@@ -145,47 +145,16 @@ function matchesCat(p, catId){
   return allowed.includes(p.cat);
 }
 
-function renderGrid(){
-  const el = document.getElementById('productGrid');
-  const all = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
-  const list = activeCat==='all' ? all : all.filter(p=>matchesCat(p, activeCat));
-  if(!list.length){
-    el.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:32px 0;opacity:.7">' +
-      (all.length ? 'No hay productos en esta categoría por ahora.' : 'Estamos actualizando el catálogo. Escríbenos por WhatsApp y te ayudamos con tu pedido.') + '</p>';
-    return;
-  }
-  el.innerHTML = list.map(p => {
-    const name = esc(p.name), desc = esc(p.desc);
-    const soldOut = p.estado === 'Agotado';
-    const imgSrc = toWebP(p.img);
-    const media = p.img
-      ? `<div class="card-media" role="img" aria-label="${name}"><img src="${imgSrc}" alt="${name}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;"></div>`
-      : `<div class="card-media">${esc(p.icon)}</div>`;
-    if(p.unit === 'cotizar'){
-      return `<div class="card" data-product-row="${esc(p.row)}" tabindex="0" role="group" aria-label="Ver ficha de ${name}">
-        ${media}
-        <div class="card-body">
-          <h3>${name}</h3>
-          <p class="card-description">${desc}</p>
-        </div>
-        <div class="card-footer">
-          <span class="price quote">Precio a cotizar</span>
-          <button type="button" class="quote-btn" onclick="quoteWA('${String(p.name).replace(/['"\\<>&]/g,"")}')">Cotizar</button>
-        </div>
-      </div>`;
-    }
-    const priceLabel = p.unit === 'unidad'
-      ? `${formatPrice(p.price, p.currency || 'CUP')} <small>/ ${p.unit_label || 'unidad'}</small>`
-      : `${formatPrice(p.price, p.currency || 'CUP')}`;
-    const cartIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
-    const addControl = soldOut
-      ? `<button type="button" class="add-btn" disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed"><span class="add-label">Agotado</span></button>`
-      : `<div class="qty-add" aria-label="Seleccionar cantidad">
-           <button type="button" class="qty-step" onclick="changeCatalogQty('${p.row}', -1)" aria-label="Restar una unidad">−</button>
-           <input type="number" min="1" step="1" value="1" id="qtyinput-${p.row}" class="qty-input" aria-label="Cantidad de ${name}">
-           <button type="button" class="qty-step" onclick="changeCatalogQty('${p.row}', 1)" aria-label="Sumar una unidad">+</button>
-           <button type="button" class="add-btn" onclick="addToCart('${p.row}')"><span class="add-plus" aria-hidden="true">${cartIcon}</span><span class="add-label">Agregar</span></button>
-         </div>`;
+
+function renderProductCard(p){
+  const name = esc(p.name), desc = esc(p.desc);
+  const soldOut = p.estado === 'Agotado';
+  const imgSrc = toWebP(p.img);
+  const media = p.img
+    ? `<div class="card-media" role="img" aria-label="${name}"><img src="${imgSrc}" alt="${name}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;"></div>`
+    : `<div class="card-media">${esc(p.icon)}</div>`;
+  if(p.unit === 'cotizar'){
+    const safeName=String(p.name).replace(/['"\\<>&]/g,"");
     return `<div class="card" data-product-row="${esc(p.row)}" tabindex="0" role="group" aria-label="Ver ficha de ${name}">
       ${media}
       <div class="card-body">
@@ -193,11 +162,86 @@ function renderGrid(){
         <p class="card-description">${desc}</p>
       </div>
       <div class="card-footer">
-        <span class="price">${priceLabel}</span>
-        ${addControl}
+        <span class="price quote">Precio a cotizar</span>
+        <button type="button" class="quote-btn" onclick="quoteWA('${safeName}')">Cotizar</button>
       </div>
     </div>`;
-  }).join('');
+  }
+  const priceLabel = p.unit === 'unidad'
+    ? `${formatPrice(p.price, p.currency || 'CUP')} <small>/ ${p.unit_label || 'unidad'}</small>`
+    : `${formatPrice(p.price, p.currency || 'CUP')}`;
+  const cartIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
+  const addControl = soldOut
+    ? `<button type="button" class="add-btn" disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed"><span class="add-label">Agotado</span></button>`
+    : `<div class="qty-add" aria-label="Seleccionar cantidad">
+         <button type="button" class="qty-step" onclick="changeCatalogQty('${p.row}', -1)" aria-label="Restar una unidad">−</button>
+         <input type="number" min="1" step="1" value="1" id="qtyinput-${p.row}" class="qty-input" aria-label="Cantidad de ${name}">
+         <button type="button" class="qty-step" onclick="changeCatalogQty('${p.row}', 1)" aria-label="Sumar una unidad">+</button>
+         <button type="button" class="add-btn" onclick="addToCart('${p.row}')"><span class="add-plus" aria-hidden="true">${cartIcon}</span><span class="add-label">Agregar</span></button>
+       </div>`;
+  return `<div class="card" data-product-row="${esc(p.row)}" tabindex="0" role="group" aria-label="Ver ficha de ${name}">
+    ${media}
+    <div class="card-body">
+      <h3>${name}</h3>
+      <p class="card-description">${desc}</p>
+    </div>
+    <div class="card-footer">
+      <span class="price">${priceLabel}</span>
+      ${addControl}
+    </div>
+  </div>`;
+}
+
+function getDisplayCategory(product){
+  return CATEGORIES.slice(2).find(category => matchesCat(product, category.id)) || null;
+}
+
+function renderGrid(){
+  const el = document.getElementById('productGrid');
+  const all = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
+  const list = activeCat==='all' ? all : all.filter(p=>matchesCat(p, activeCat));
+  el.classList.toggle('catalog-grouped', activeCat==='all');
+  if(!list.length){
+    el.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:32px 0;opacity:.7">' +
+      (all.length ? 'No hay productos en esta categoría por ahora.' : 'Estamos actualizando el catálogo. Escríbenos por WhatsApp y te ayudamos con tu pedido.') + '</p>';
+    return;
+  }
+
+  if(activeCat==='all'){
+    const sections = CATEGORIES.slice(2).map(category => {
+      const products = list.filter(product => {
+        const assigned = getDisplayCategory(product);
+        return assigned && assigned.id === category.id;
+      });
+      if(!products.length) return '';
+      return `<section class="catalog-category" aria-labelledby="catalog-category-${category.id}">
+        <div class="catalog-category-heading">
+          <div class="catalog-category-titleline">
+            <h3 id="catalog-category-${category.id}">${esc(category.label)}</h3>
+            <span class="catalog-category-count">${products.length} ${products.length===1?'producto':'productos'}</span>
+          </div>
+          <button type="button" class="category-jump" onclick="setCat('${category.id}')">Ver categoría <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="category-products">${products.map(renderProductCard).join('')}</div>
+      </section>`;
+    });
+    const uncategorized = list.filter(product => !getDisplayCategory(product));
+    if(uncategorized.length){
+      sections.push(`<section class="catalog-category" aria-labelledby="catalog-category-otros">
+        <div class="catalog-category-heading">
+          <div class="catalog-category-titleline">
+            <h3 id="catalog-category-otros">Otros productos</h3>
+            <span class="catalog-category-count">${uncategorized.length} ${uncategorized.length===1?'producto':'productos'}</span>
+          </div>
+        </div>
+        <div class="category-products">${uncategorized.map(renderProductCard).join('')}</div>
+      </section>`);
+    }
+    el.innerHTML = sections.join('');
+    return;
+  }
+
+  el.innerHTML = list.map(renderProductCard).join('');
 }
 
 function renderServices(){
