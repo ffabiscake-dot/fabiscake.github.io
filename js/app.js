@@ -209,39 +209,19 @@ function changeCatalogQty(row, delta){
   input.value = Math.max(1, current + delta);
 }
 function addToCart(row, explicitQty, presentation){
-  const p = (window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
-  if(!p || p.estado === 'Agotado') return;
-  const presentationSize = presentation && Number(presentation.presentationSize) > 0
-    ? Math.floor(Number(presentation.presentationSize)) : 0;
-  const presentationPacks = presentationSize
-    ? Math.max(1, Math.floor(Number(presentation.presentationPacks) || 1)) : 0;
-  let qtyToAdd = presentationSize
-    ? presentationSize * presentationPacks
-    : (Number.isFinite(Number(explicitQty)) && Number(explicitQty) > 0 ? Math.floor(Number(explicitQty)) : 1);
-  if(!presentationSize && explicitQty == null){
-    const input = document.getElementById(`qtyinput-${row}`);
-    if(input){
-      const requestedQty = parseInt(input.value, 10);
-      qtyToAdd = requestedQty > 0 ? requestedQty : 1;
-    }
-  }
-  // Separa en el carrito las presentaciones distintas del mismo producto.
-  const existing = cart.find(i=>String(i.row)===String(p.row)&&Number(i.presentationSize||0)===presentationSize);
-  if(existing){
-    existing.qty += qtyToAdd;
-    if(presentationSize) existing.presentationPacks = (Number(existing.presentationPacks)||0) + presentationPacks;
-    existing.img = p.img || existing.img || '';
-    existing.icon = p.icon || existing.icon || '🎂';
-    existing.currency = p.currency || 'CUP';
-  } else {
-    cart.push({
-      row:p.row, name:p.name, price:p.price, currency:p.currency || 'CUP',
-      unit:p.unit, qty:qtyToAdd, img:p.img || '', icon:p.icon || '🎂',
-      ...(presentationSize ? {presentationSize, presentationPacks} : {})
-    });
-  }
-  saveCart();
-  openCart();
+  const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
+  if(!p||p.estado==="Agotado")return;
+  const presentationSize=presentation&&Number(presentation.presentationSize)>0?Math.floor(Number(presentation.presentationSize)):0;
+  const presentationPacks=presentationSize?Math.max(1,Math.floor(Number(presentation.presentationPacks)||1)):0;
+  let qtyToAdd=presentationSize?presentationSize*presentationPacks:(Number.isFinite(Number(explicitQty))&&Number(explicitQty)>0?Math.floor(Number(explicitQty)):1);
+  if(!presentationSize&&explicitQty==null){const input=document.getElementById(`qtyinput-${row}`);if(input){const requested=parseInt(input.value,10);qtyToAdd=requested>0?requested:1;}}
+  const itemName=presentationSize&&presentation.presentationTitle?presentation.presentationTitle:p.name;
+  const itemPrice=presentationSize?Number(presentation.presentationPrice):Number(p.price);
+  const itemCurrency=presentationSize?presentation.presentationCurrency:(p.currency||"CUP");
+  const existing=cart.find(i=>String(i.row)===String(p.row)&&Number(i.presentationSize||0)===presentationSize);
+  if(existing){existing.qty+=qtyToAdd;if(presentationSize)existing.presentationPacks=(Number(existing.presentationPacks)||0)+presentationPacks;existing.name=itemName;existing.price=itemPrice;existing.currency=itemCurrency||"CUP";existing.img=p.img||existing.img||"";existing.icon=p.icon||existing.icon||"🎂";}
+  else cart.push({row:p.row,name:itemName,price:itemPrice,currency:itemCurrency||"CUP",unit:presentationSize?"paquete":p.unit,qty:qtyToAdd,img:p.img||"",icon:p.icon||"🎂",...(presentationSize?{presentationSize,presentationPacks}:{})});
+  saveCart();openCart();
 }
 function changeQty(i, delta){
   const item = cart[i];
@@ -271,10 +251,11 @@ function renderCart(){
     // Sincronizar la ficha completa: si el catálogo cambió, nombre, precio e
     // imagen deben corresponder al mismo producto, no a datos antiguos del carrito.
     if(p){
-      const updates = {name:p.name, price:p.price, currency:p.currency || 'CUP', unit:p.unit, img:p.img || i.img || '', icon:p.icon || i.icon || '🎂'};
-      for(const [key,value] of Object.entries(updates)){
-        if(i[key] !== value){ i[key] = value; cartUpdated = true; }
-      }
+      const selectedVariant=i.presentationSize?(p.presentations||[]).find(v=>Number(v.units)===Number(i.presentationSize)):null;
+      const updates=i.presentationSize
+        ? {...(selectedVariant?{name:selectedVariant.title||i.name,price:selectedVariant.price==null?i.price:Number(selectedVariant.price),currency:selectedVariant.currency||i.currency||"CUP"}:{}),img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"}
+        : {name:p.name,price:p.price,currency:p.currency||"CUP",unit:p.unit,img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"};
+      for(const [key,value] of Object.entries(updates)){if(i[key]!==value){i[key]=value;cartUpdated=true;}}
     }
     // Usar el mismo archivo de imagen que la tarjeta del catálogo.
     const imgSrc = i.img ? toWebP(i.img) : '';
@@ -286,7 +267,7 @@ function renderCart(){
       <div class="ico">${media}</div>
       <div class="meta">
         <h4>${esc(i.name)}</h4>
-        <small>${formatPrice(i.price, i.currency || 'CUP')} ${i.unit==='unidad'?'c/u':''}</small>
+        <small>${formatPrice(i.price, i.currency || 'CUP')} ${i.presentationSize?'/ paquete':(i.unit==='unidad'?'c/u':'')}</small>
         ${i.presentationSize ? `<small class="cart-presentation">${Number(i.presentationPacks)||Math.round(i.qty/i.presentationSize)} ${(Number(i.presentationPacks)||Math.round(i.qty/i.presentationSize))===1?'paquete':'paquetes'} de ${i.presentationSize} unidades</small>` : ''}
         <div class="qty-ctrl">
           <button onclick="changeQty(${idx},-1)" aria-label="Restar ${i.presentationSize?'un paquete':'una unidad'}">−</button>
@@ -302,7 +283,8 @@ function renderCart(){
   }
   const totalsByCurrency = cart.reduce((totals, item) => {
     const currency = item.currency || 'CUP';
-    totals[currency] = (totals[currency] || 0) + item.price * item.qty;
+    const packs = item.presentationSize ? (Number(item.presentationPacks)||Math.round(item.qty/item.presentationSize)) : item.qty;
+    totals[currency] = (totals[currency] || 0) + item.price * packs;
     return totals;
   }, {});
   const totalsHtml = Object.entries(totalsByCurrency).map(([currency, total]) =>
@@ -346,7 +328,8 @@ function sendOrder(e){
 
   const totalsByCurrency = cart.reduce((totals, item) => {
     const currency = item.currency || 'CUP';
-    totals[currency] = (totals[currency] || 0) + item.price * item.qty;
+    const packs = item.presentationSize ? (Number(item.presentationPacks)||Math.round(item.qty/item.presentationSize)) : item.qty;
+    totals[currency] = (totals[currency] || 0) + item.price * packs;
     return totals;
   }, {});
   let msg = `Hola, deseo realizar el siguiente pedido en Fabi's Cake:%0A%0A*PRODUCTOS*%0A`;
@@ -355,7 +338,8 @@ function sendOrder(e){
     const itemLabel = i.presentationSize
       ? `${packs} ${packs===1?'paquete':'paquetes'} de ${i.presentationSize} unidades (${i.qty} unidades) de ${i.name}`
       : `${i.qty}x ${i.name}`;
-    msg += `${itemLabel} ............ ${encodeURIComponent(formatPrice(i.price*i.qty, i.currency || 'CUP'))}%0A`;
+    const lineTotal=i.price*(i.presentationSize?(Number(i.presentationPacks)||Math.round(i.qty/i.presentationSize)):i.qty);
+    msg += `${itemLabel} ............ ${encodeURIComponent(formatPrice(lineTotal, i.currency || 'CUP'))}%0A`;
   });
   msg += `%0A*TOTALES POR MONEDA*%0A`;
   Object.entries(totalsByCurrency).forEach(([currency, total]) => {

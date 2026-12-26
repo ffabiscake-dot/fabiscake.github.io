@@ -37,6 +37,23 @@ export function slug(s) {
 // Un producto "es el mismo" si coincide nombre + categoría + foto.
 // (Hay productos con el mismo nombre y fotos/precios distintos: se conservan.)
 export function legacySignature(p) {
+  const rawPresentations = Array.isArray(p.presentaciones) ? p.presentaciones : [];
+  const presentaciones = [];
+  const seenPresentationSizes = new Set();
+  for (const item of rawPresentations) {
+    if (!item || typeof item !== "object") { errors.push("presentación inválida"); continue; }
+    const unidades = Number(item.unidades);
+    const nombrePresentacion = typeof item.nombre === "string" ? item.nombre.trim() : "";
+    const precioPresentacion = item.precio === "" || item.precio === undefined ? null : (item.precio === null ? null : Number(item.precio));
+    const monedaPresentacion = ["CUP","USD","EUR"].includes(item.currency) ? item.currency : "CUP";
+    if (!Number.isInteger(unidades) || unidades <= 0) errors.push("cantidad de unidades inválida en una presentación");
+    if (!nombrePresentacion) errors.push("falta el nombre de una presentación");
+    if (seenPresentationSizes.has(unidades)) errors.push("hay cantidades de presentación duplicadas");
+    seenPresentationSizes.add(unidades);
+    if (precioPresentacion !== null && (!isFinite(precioPresentacion) || precioPresentacion < 0)) errors.push("precio de presentación inválido");
+    presentaciones.push({unidades,nombre:nombrePresentacion,descripcion:typeof item.descripcion==="string"?item.descripcion.trim():"",precio:precioPresentacion,currency:monedaPresentacion});
+  }
+
   const img = p.imagenPrincipal || p.imagen || "";
   return normalizeText(p.nombre) + "|" + (p.categoria || "cakes") + "|" + (img ? fnv1a(img) : "sin-foto");
 }
@@ -110,7 +127,8 @@ export function validateProduct(raw) {
     estado,
     destacado: !!p.destacado,
     imagenPrincipal: typeof img === "string" ? img : "",
-    imagenes: imagenes.filter((u) => typeof u === "string")
+    imagenes: imagenes.filter((u) => typeof u === "string"),
+    presentaciones
   };
   if (!errors.length && JSON.stringify(clean).length > MAX_DOC_CHARS) {
     errors.push("el producto (con sus imágenes) supera el límite de 1 MB de Firestore");
@@ -128,7 +146,7 @@ export function validateProduct(raw) {
 // ------------------------------------------------------------
 const CONTENT_FIELDS = [
   "nombre", "descripcion", "precio", "currency", "categoria", "unidad", "unidadEtiqueta",
-  "icono", "estado", "destacado", "imagenPrincipal", "imagenes"
+  "icono", "estado", "destacado", "imagenPrincipal", "imagenes", "presentaciones"
 ];
 
 export function planMigration(items, existingDocs, opts = {}) {

@@ -42,6 +42,13 @@ function mapDoc(docSnap) {
     icon: d.icono || "🎂",
     cat: d.categoria || "cakes",
     imagenes: Array.isArray(d.imagenes) ? d.imagenes : [],
+    presentations: Array.isArray(d.presentaciones) ? d.presentaciones.map(v => ({
+      units: Number(v.unidades) || 0,
+      title: v.nombre || "",
+      description: v.descripcion || "",
+      price: v.precio === null || v.precio === undefined || v.precio === "" ? null : Number(v.precio),
+      currency: ["CUP","USD","EUR"].includes(v.currency) ? v.currency : "CUP"
+    })) : [],
     estado: d.estado || "Disponible",
     destacado: !!d.destacado,
     orden: typeof d.orden === "number" ? d.orden : null,

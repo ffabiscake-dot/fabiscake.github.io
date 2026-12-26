@@ -7,7 +7,7 @@
 <title>Panel de Administración · Fabi's Cake</title>
 <link rel="icon" href="../assets/logo.jpg">
 <meta name="theme-color" content="#E84393">
-<link rel="stylesheet" href="admin.css?v=11">
+<link rel="stylesheet" href="admin.css?v=12">
 </head>
 <body>
 
@@ -153,6 +153,16 @@
         </div>
       </div>
 
+      <section class="presentations-admin" aria-labelledby="presentations-admin-title">
+        <div class="presentations-admin-heading">
+          <div><h3 id="presentations-admin-title">Presentaciones y precios por paquete</h3><p>Configura cada tamaño por separado. El precio corresponde al paquete completo, no a una unidad individual.</p></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="add-presentation-btn">+ Añadir presentación</button>
+        </div>
+        <div id="presentations-list" class="presentations-list"></div>
+        <p id="presentations-empty" class="presentations-empty">Este producto no tiene presentaciones configuradas. Puedes añadirlas aquí o usar las sugeridas al escribir el nombre del producto.</p>
+        <small class="presentations-help">Ejemplo: 6 unidades = precio de las 6 unidades. Cada variante puede tener su propio título, descripción y moneda. No se calculan precios automáticamente.</small>
+      </section>
+
       <label for="f-categoria">Categoría</label>
       <select id="f-categoria" class="input" required>
             <option value="cakes">Cakes personalizados</option>
@@ -281,6 +291,6 @@
 <!-- ================= TOAST ================= -->
 <div id="toast" class="toast" hidden></div>
 
-<script type="module" src="admin.js?v=12"></script>
+<script type="module" src="admin.js?v=13"></script>
 </body>
 </html>

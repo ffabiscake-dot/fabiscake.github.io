@@ -39,6 +39,80 @@ let existingExtraUrls = [];
 let pendingDeleteId = null;
 let cropCallback = null;
 
+
+const PRESENTATION_PACK_25 = ["cangrejitos","pan dulce","pastisetas","pasteles rellenos","panes buffet","pastelito","bunuelos","croqueta","donas de chocolate","empanaditas","churros","palitroques","tequenos"];
+function normalizeAdminProductName(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+function suggestedPresentations(product) {
+  const originalName = String(product?.nombre || "").trim();
+  const normalized = normalizeAdminProductName(originalName);
+  let sizes = [], kind = "food";
+  if (normalized.includes("cerveza") && normalized.includes("cristal")) { sizes=[6,12,24]; kind="beer"; }
+  else if (normalized.includes("refresco") && normalized.includes("naranja")) { sizes=[6,12,24]; kind="drink"; }
+  else if (PRESENTATION_PACK_25.some(name => normalized === name || normalized.includes(name))) sizes=[25,30,40];
+  if (!sizes.length) return [];
+  const baseName = kind === "beer" ? originalName.replace(/\s*\(\s*\d+\s*[x×].*\)\s*$/i, "").trim() : originalName;
+  const legacyMatch = originalName.match(/\(\s*(\d+)\s*[x×]/i);
+  const legacySize = legacyMatch ? Number(legacyMatch[1]) : 0;
+  return sizes.map(units => ({
+    unidades:units,
+    nombre:kind==="beer" ? `${baseName} (${units} x 355 ml)` : `${baseName} (${units} unidades)`,
+    descripcion:"",
+    precio:legacySize===units && Number.isFinite(Number(product?.precio)) ? Number(product.precio) : null,
+    currency:["CUP","USD","EUR"].includes(product?.currency) ? product.currency : "CUP"
+  }));
+}
+function addPresentationRow(presentation = {}) {
+  const row = document.createElement("div");
+  row.className = "presentation-admin-row";
+  row.innerHTML = `
+    <label>Unidades por paquete<input class="input" type="number" min="1" step="1" data-pres-units placeholder="Ej. 6"></label>
+    <label>Nombre de la variante<input class="input" type="text" maxlength="140" data-pres-name placeholder="Ej. Cerveza Cristal (6 x 355 ml)"></label>
+    <label>Precio del paquete<input class="input" type="number" min="0" step="0.01" data-pres-price placeholder="Introduce el precio"></label>
+    <label>Moneda<select class="input" data-pres-currency><option value="CUP">CUP</option><option value="USD">USD</option><option value="EUR">EUR</option></select></label>
+    <label class="presentation-description-field">Descripción breve (opcional)<input class="input" type="text" maxlength="220" data-pres-description placeholder="Ej. 6 latas de 355 ml"></label>
+    <button type="button" class="btn btn-danger btn-sm" data-pres-remove aria-label="Eliminar presentación">Eliminar</button>`;
+  row.querySelector("[data-pres-units]").value = presentation.unidades ?? "";
+  row.querySelector("[data-pres-name]").value = presentation.nombre || "";
+  row.querySelector("[data-pres-price]").value = presentation.precio == null ? "" : presentation.precio;
+  row.querySelector("[data-pres-currency]").value = ["CUP","USD","EUR"].includes(presentation.currency) ? presentation.currency : "CUP";
+  row.querySelector("[data-pres-description]").value = presentation.descripcion || "";
+  row.querySelector("[data-pres-remove]").addEventListener("click", () => { row.remove(); updatePresentationsEmptyState(); });
+  $("presentations-list").appendChild(row);
+  updatePresentationsEmptyState();
+}
+function renderPresentationRows(rows = []) {
+  $("presentations-list").replaceChildren();
+  rows.forEach(addPresentationRow);
+  updatePresentationsEmptyState();
+}
+function updatePresentationsEmptyState() {
+  $("presentations-empty").hidden = $("presentations-list").children.length > 0;
+}
+function collectPresentations() {
+  const rows = [...$("presentations-list").querySelectorAll(".presentation-admin-row")];
+  const result = [], usedSizes = new Set();
+  for (const row of rows) {
+    const unitsRaw = row.querySelector("[data-pres-units]").value.trim();
+    const name = row.querySelector("[data-pres-name]").value.trim();
+    const priceRaw = row.querySelector("[data-pres-price]").value.trim();
+    const currency = row.querySelector("[data-pres-currency]").value;
+    const description = row.querySelector("[data-pres-description]").value.trim();
+    if (!unitsRaw && !name && !priceRaw && !description) continue;
+    const units = Number(unitsRaw);
+    if (!Number.isInteger(units) || units <= 0) throw new Error("Cada presentación debe tener una cantidad entera de unidades mayor que cero.");
+    if (!name) throw new Error("Escribe el nombre que verá el cliente para cada presentación.");
+    if (usedSizes.has(units)) throw new Error("No repitas la cantidad de unidades en las presentaciones.");
+    usedSizes.add(units);
+    let price = null;
+    if (priceRaw !== "") { price = Number(priceRaw); if (!Number.isFinite(price) || price < 0) throw new Error("El precio de cada presentación debe ser un número válido mayor o igual que cero."); }
+    result.push({unidades:units,nombre:name,descripcion,precio:price,currency});
+  }
+  return result.sort((a,b)=>a.unidades-b.unidades);
+}
+
+
 function triggerCatalogRefresh() {
   try {
     if (window.fabiscakeBroadcastRefresh) {
@@ -219,6 +293,10 @@ searchInput.addEventListener("input", renderGrid);
 categoryFilter.addEventListener("change", renderGrid);
 
 $("new-product-btn").addEventListener("click", () => openNewModal());
+$("add-presentation-btn").addEventListener("click", () => {
+  const name = $("f-nombre").value.trim();
+  addPresentationRow({ nombre: name ? `${name} (n unidades)` : "", currency: $("f-currency").value || "CUP" });
+});
 $("modal-close").addEventListener("click", closeProductModal);
 $("cancel-btn").addEventListener("click", closeProductModal);
 
@@ -233,6 +311,7 @@ function openNewModal() {
   existingMainImageUrl = "";
   existingExtraUrls = [];
   $("f-currency").value = currencyConfig.displayCurrency || "CUP";
+  renderPresentationRows([]);
   $("main-image-preview").hidden = true;
   $("main-image-preview").removeAttribute("src");
   $("image-empty-state").hidden = false;
@@ -264,6 +343,8 @@ function openEditModal(id) {
   $("f-estado").value = p.estado || "Disponible";
   $("f-destacado").checked = !!p.destacado;
   $("f-orden").value = (typeof p.orden === "number") ? p.orden : "";
+  const productPresentations = Array.isArray(p.presentaciones) && p.presentaciones.length ? p.presentaciones : suggestedPresentations(p);
+  renderPresentationRows(productPresentations);
 
   currentMainImageBlob = null;
   currentExtraImageBlobs = [];
@@ -327,6 +408,10 @@ function updateCatalogProductPreview() {
 
 ["f-nombre", "f-descripcion", "f-precio", "f-currency", "f-unidad", "f-unidad-etiqueta", "f-estado"].forEach(id => {
   $(id).addEventListener("input", () => {
+    if (id === "f-nombre" && !$("presentations-list").children.length) {
+      const suggestions = suggestedPresentations({ nombre: $("f-nombre").value, currency: $("f-currency").value });
+      if (suggestions.length) renderPresentationRows(suggestions);
+    }
     updateCatalogProductPreview();
     if (id === "f-estado") updateVisibilityButton($("f-estado").value);
   });
@@ -374,6 +459,7 @@ productForm.addEventListener("submit", async (e) => {
       destacado: $("f-destacado").checked,
       imagenPrincipal: mainImageUrl,
       imagenes: extraUrls,
+      presentaciones: collectPresentations(),
       updatedAt: serverTimestamp()
     };
 

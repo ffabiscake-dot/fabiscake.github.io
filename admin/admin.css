@@ -322,3 +322,18 @@ html, body { width:100%; max-width:100%; overflow-x:hidden; }
 .btn-visibility.is-hidden{background:#edf8f0;color:#236b3b;border-color:#b8ddc3}
 .visibility-help{display:block;margin-top:6px;color:var(--muted);font-size:11px;line-height:1.45}
 @media(max-width:560px){.catalog-preview-card{width:min(100%,280px)}}
+
+/* ===== Editor de presentaciones y precios independientes ===== */
+.presentations-admin{margin:20px 0;padding:18px;border:1px solid #ead5da;border-radius:14px;background:#fffafb}
+.presentations-admin-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.presentations-admin-heading h3{margin:0 0 5px;color:#64162d;font-size:17px}
+.presentations-admin-heading p,.presentations-help,.presentations-empty{margin:0;color:#766c70;font-size:12px;line-height:1.5}
+.presentations-list{display:grid;gap:10px}
+.presentation-admin-row{display:grid;grid-template-columns:100px minmax(170px,1.5fr) minmax(130px,1fr) 105px minmax(170px,1.4fr) auto;align-items:end;gap:9px;padding:12px;border:1px solid #eadde0;border-radius:12px;background:#fff}
+.presentation-admin-row label{display:grid;gap:5px;color:#4a3a40;font-size:11px;font-weight:700}
+.presentation-admin-row .input{width:100%;min-width:0;min-height:40px;padding:8px 9px;font-size:12px}
+.presentation-admin-row [data-pres-remove]{min-height:40px;white-space:nowrap}
+.presentations-empty{padding:12px;border:1px dashed #e1c8d0;border-radius:10px}
+.presentations-help{display:block;margin-top:10px}
+@media(max-width:900px){.presentation-admin-row{grid-template-columns:repeat(2,minmax(0,1fr))}.presentation-admin-row .presentation-description-field{grid-column:1/-1}.presentation-admin-row [data-pres-remove]{justify-self:start}}
+@media(max-width:560px){.presentations-admin{padding:12px}.presentations-admin-heading{flex-direction:column}.presentation-admin-row{grid-template-columns:1fr 1fr}.presentation-admin-row label:nth-child(2),.presentation-admin-row .presentation-description-field{grid-column:1/-1}.presentation-admin-row [data-pres-remove]{grid-column:1/-1;width:100%}}

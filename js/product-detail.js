@@ -7,7 +7,7 @@
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const toImg=s=>typeof window.toWebP==="function"?window.toWebP(s):s;
  const favKey="fc_product_favorites_v1";
- let current=null,qty=1,images=[],focusReturn=null,presentationOptions=[],selectedPresentation=0;
+ let current=null,qty=1,images=[],focusReturn=null,presentationOptions=[],selectedPresentation=null;
  const getFavs=()=>{try{return JSON.parse(localStorage.getItem(favKey)||"[]")}catch(_){return []}};
  const setFavs=a=>localStorage.setItem(favKey,JSON.stringify(a));
  const modal=document.createElement("div");modal.className="product-detail-overlay";modal.hidden=true;modal.innerHTML=`
@@ -22,40 +22,52 @@
  </article>`;
  document.body.appendChild(modal);
  const $=id=>document.getElementById(id);
+
  const normalizeProductName=name=>String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
  const PACK_25_PRODUCTS=["cangrejitos","pan dulce","pastisetas","pasteles rellenos","panes buffet","pastelito","bunuelos","croqueta","donas de chocolate","empanaditas","churros","palitroques","tequenos"];
- function getPresentationOptions(name){
-  const n=normalizeProductName(name);
-  if(n.includes("refresco")&&n.includes("naranja"))return [6,12,24];
-  if(n.includes("cerveza")&&n.includes("cristal"))return [6,12,24];
-  if(PACK_25_PRODUCTS.some(label=>n===label||n.includes(label)))return [25,30,40];
-  return [];
+ function getPresentationOptions(product){
+  if(Array.isArray(product.presentations)&&product.presentations.length)return product.presentations.filter(v=>Number.isInteger(v.units)&&v.units>0).map(v=>({units:v.units,title:v.title||product.name+" ("+v.units+" unidades)",description:v.description||"",price:v.price===null||v.price===undefined||v.price===""?null:Number(v.price),currency:v.currency||product.currency||"CUP"}));
+  const n=normalizeProductName(product.name);let sizes=[],kind="food";
+  if(n.includes("cerveza")&&n.includes("cristal")){sizes=[6,12,24];kind="beer";}
+  else if(n.includes("refresco")&&n.includes("naranja")){sizes=[6,12,24];kind="drink";}
+  else if(PACK_25_PRODUCTS.some(label=>n===label||n.includes(label)))sizes=[25,30,40];
+  if(!sizes.length)return [];
+  const base=kind==="beer"?String(product.name).replace(/\s*\(\s*\d+\s*[x×].*\)\s*$/i,"").trim():product.name;
+  const legacy=(String(product.name).match(/\(\s*(\d+)\s*[x×]/i)||[])[1],legacyUnits=legacy?Number(legacy):0;
+  return sizes.map(units=>({units,title:kind==="beer"?base+" ("+units+" x 355 ml)":base+" ("+units+" unidades)",description:"",price:legacyUnits===units?Number(product.price):null,currency:product.currency||"CUP"}));
  }
- function hasKnownStock(){
-  return current&&current.stock!==undefined&&current.stock!==null&&current.stock!=="";
- }
+ function hasKnownStock(){return current&&current.stock!==undefined&&current.stock!==null&&current.stock!=="";}
  function updatePresentationSummary(){
-  if(!presentationOptions.length||!selectedPresentation)return;
-  const size=selectedPresentation,price=Number(current.price)||0,currency=current.currency||"CUP",packs=qty;
-  const units=size*packs;
-  const stock=hasKnownStock()?Number(current.stock):NaN;
-  const maxPacks=Number.isFinite(stock)?Math.floor(stock/size):Infinity;
-  const unavailable=maxPacks<1;
-  const packagePrice=current.unit==="unidad"?formatPrice(price*size,currency):"Consultar";
-  const totalPrice=current.unit==="unidad"?formatPrice(price*units,currency):"A confirmar";
-  $("pdPackageSummary").innerHTML='<span>Por paquete: <strong>'+packagePrice+'</strong></span><span>'+packs+' '+(packs===1?'paquete':'paquetes')+' · '+units+' unidades</span><span>Total estimado: <strong>'+totalPrice+'</strong></span>'+(unavailable?'<em>No hay existencias suficientes para esta presentación.</em>':"");
-  $("pdAdd").disabled=$("pdBuy").disabled=unavailable||$("pdStock").classList.contains("out");
+  if(!selectedPresentation)return;
+  const size=selectedPresentation.units,packs=qty,units=size*packs;
+  const configured=selectedPresentation.price!==null&&Number.isFinite(Number(selectedPresentation.price));
+  const packagePrice=configured?formatPrice(selectedPresentation.price,selectedPresentation.currency):"Por configurar";
+  const totalPrice=configured?formatPrice(Number(selectedPresentation.price)*packs,selectedPresentation.currency):"Pendiente";
+  const stock=hasKnownStock()?Number(current.stock):NaN,unavailable=Number.isFinite(stock)&&Math.floor(stock/size)<1;
+  $("pdPackageSummary").innerHTML='<span>Por paquete: <strong>'+packagePrice+'</strong></span><span>'+packs+' '+(packs===1?'paquete':'paquetes')+' · '+units+' unidades</span><span>Total estimado: <strong>'+totalPrice+'</strong></span>'+(unavailable?'<em>No hay existencias suficientes para esta presentación.</em>':"")+(!configured?'<em>Configura el precio de esta presentación en Administración.</em>':"");
+  $("pdAdd").disabled=$("pdBuy").disabled=unavailable||!configured||$("pdStock").classList.contains("out");
+  $("pdAdd").textContent=!configured?"Precio por configurar":"Agregar al carrito";
+ }
+ function updateSelectedPresentation(){
+  if(!selectedPresentation)return;
+  $("pdTitle").textContent=selectedPresentation.title;
+  $("pdDesc").textContent=selectedPresentation.description||current.desc||"Consulta con nosotros para más información.";
+  $("pdFullDesc").textContent=selectedPresentation.description||current.descripcionCompleta||current.desc||"Consulta con nosotros para más información.";
+  $("pdPresentation").textContent=selectedPresentation.units+" unidades por paquete · "+(current.estado||"Disponible");
+  const configured=selectedPresentation.price!==null&&Number.isFinite(Number(selectedPresentation.price));
+  $("pdPrice").innerHTML='<strong class="pd-price">'+(configured?formatPrice(selectedPresentation.price,selectedPresentation.currency)+" / paquete":"Precio por configurar")+'</strong>';
+  updatePresentationSummary();
  }
  function renderPresentationPicker(){
   const wrap=$("pdPackagePicker"),options=$("pdPackageOptions");
   $("pdQtyLabel").textContent=presentationOptions.length?"Paquetes":"Cantidad";
-  if(!presentationOptions.length){wrap.hidden=true;return;}
+  if(!presentationOptions.length){wrap.hidden=true;selectedPresentation=null;return;}
   wrap.hidden=false;
   const stock=hasKnownStock()?Number(current.stock):Infinity;
-  const firstAvailable=presentationOptions.find(size=>stock>=size);
-  if(firstAvailable)selectedPresentation=firstAvailable;
-  options.innerHTML=presentationOptions.map(size=>'<button type="button" class="pd-presentation-option" data-presentation="'+size+'" aria-pressed="'+String(size===selectedPresentation)+'"'+(stock<size?' disabled aria-disabled="true"':"")+'><strong>'+size+'</strong><span>unidades</span></button>').join("");
-  updatePresentationSummary();
+  presentationOptions.sort((a,b)=>a.units-b.units);
+  selectedPresentation=presentationOptions.find(v=>stock>=v.units)||presentationOptions[0];
+  options.innerHTML=presentationOptions.map(v=>'<button type="button" class="pd-presentation-option" data-presentation="'+v.units+'" aria-pressed="'+String(v.units===selectedPresentation.units)+'"'+(stock<v.units?' disabled aria-disabled="true"':"")+'><strong>'+v.units+'</strong><span>unidades</span></button>').join("");
+  updateSelectedPresentation();
  }
  function toast(msg){const t=document.createElement("div");t.className="pd-toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
  function close(){if(modal.hidden)return;modal.hidden=true;document.body.style.overflow="";if(focusReturn)focusReturn.focus(); }
@@ -74,7 +86,7 @@
   $("pdStock").textContent=sold?"Agotado":stock!==null?"Disponible · Existencias: "+stock:"Disponible";$("pdStock").className="pd-stock"+(sold?" out":"");
   images=[p.img,...(Array.isArray(p.imagenes)?p.imagenes:[])].filter(Boolean).map(toImg);
   if(images.length){setImage(0);$("pdThumbs").innerHTML=images.map((src,i)=>'<button class="pd-thumb" type="button" data-index="'+i+'" aria-label="Ver fotografía '+(i+1)+'" aria-pressed="'+(i===0)+'"><img src="'+esc(src)+'" alt="" loading="lazy"></button>').join("")}else{$("pdMain").innerHTML='<div aria-label="Sin fotografía">🎂</div>';$("pdThumbs").innerHTML=""}
-  presentationOptions=getPresentationOptions(p.name);selectedPresentation=presentationOptions[0]||0;
+  presentationOptions=getPresentationOptions(p);selectedPresentation=null;
   $("pdQty").textContent=qty;const fav=getFavs().includes(String(p.row));$("pdFav").textContent=fav?"♥ En favoritos":"♡ Añadir a favoritos";
   $("pdAdd").disabled=$("pdBuy").disabled=sold;$("pdAdd").textContent=sold?"Producto agotado":"Agregar al carrito";renderPresentationPicker();
    const related=(window.PRODUCTS||[]).filter(x=>String(x.row)!==String(p.row)&&(x.cat===p.cat||Array.isArray(x.cat)&&x.cat.includes(p.cat))).slice(0,4);
@@ -82,13 +94,13 @@
   $("pdRelatedWrap").hidden=!related.length;
   modal.hidden=false;document.body.style.overflow="hidden";$("pdAdd").focus();
  }
- function add(buy){if(!current)return;const isPack=!!selectedPresentation;const packs=Math.max(1,qty);const count=isPack?selectedPresentation*packs:packs;const hasStock=current.stock!==undefined&&current.stock!==null&&current.stock!=="";const max=hasStock?Number(current.stock):Infinity;if(count>max){toast("No hay existencias suficientes para esa presentación");return}if(typeof window.addToCart!=="function"){toast("No se pudo acceder al carrito");return}const presentation=isPack?{presentationSize:selectedPresentation,presentationPacks:packs}:null;close();window.addToCart(current.row,count,presentation);if(buy)toast("Producto añadido. Continúa con tu pedido.");else toast(isPack?packs+" "+(packs===1?"paquete":"paquetes")+" de "+selectedPresentation+" unidades agregado(s)":"Producto agregado al carrito")}
+ function add(buy){if(!current)return;const isPack=!!selectedPresentation;const packs=Math.max(1,qty);if(isPack&&(selectedPresentation.price===null||!Number.isFinite(Number(selectedPresentation.price)))){toast("Configura el precio de esta presentación desde Administración");return}const count=isPack?selectedPresentation.units*packs:packs;const hasStock=current.stock!==undefined&&current.stock!==null&&current.stock!=="";const max=hasStock?Number(current.stock):Infinity;if(count>max){toast("No hay existencias suficientes para esa presentación");return}if(typeof window.addToCart!=="function"){toast("No se pudo acceder al carrito");return}const presentation=isPack?{presentationSize:selectedPresentation.units,presentationPacks:packs,presentationTitle:selectedPresentation.title,presentationPrice:Number(selectedPresentation.price),presentationCurrency:selectedPresentation.currency}:null;close();window.addToCart(current.row,count,presentation);if(buy)toast("Producto añadido. Continúa con tu pedido.");else toast(isPack?packs+" "+(packs===1?"paquete":"paquetes")+" de "+selectedPresentation.units+" unidades agregado(s)":"Producto agregado al carrito")}
  grid.addEventListener("click",e=>{if(e.target.closest("button,a,input"))return;const card=e.target.closest(".card");if(!card)return;const row=card.dataset.productRow;const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));if(p)open(p.row,card)});
  grid.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const card=e.target.closest(".card");if(!card||e.target.closest("button,input,a"))return;const row=card.dataset.productRow;const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));if(p){e.preventDefault();open(p.row,card)}});
- modal.addEventListener("click",e=>{if(e.target.closest("[data-close]"))close();const option=e.target.closest("[data-presentation]");if(option&&!option.disabled){selectedPresentation=Number(option.dataset.presentation);qty=1;$("pdQty").textContent=qty;$("pdPresentationOptions").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.presentation)===selectedPresentation)));updatePresentationSummary()}const th=e.target.closest("[data-index]");if(th)setImage(Number(th.dataset.index));const rel=e.target.closest("[data-related]");if(rel)open(rel.dataset.related,rel)});
+ modal.addEventListener("click",e=>{if(e.target.closest("[data-close]"))close();const option=e.target.closest("[data-presentation]");if(option&&!option.disabled){selectedPresentation=presentationOptions.find(v=>v.units===Number(option.dataset.presentation))||null;qty=1;$("pdQty").textContent=qty;$("pdPackageOptions").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.presentation)===selectedPresentation?.units)));updateSelectedPresentation()}const th=e.target.closest("[data-index]");if(th)setImage(Number(th.dataset.index));const rel=e.target.closest("[data-related]");if(rel)open(rel.dataset.related,rel)});
  $("pdMain").addEventListener("click",()=>{const src=images.find((_,i)=>$("pdThumbs").querySelectorAll("button")[i]?.getAttribute("aria-pressed")==="true")||images[0];if(!src)return;const z=document.createElement("div");z.className="pd-zoom";z.innerHTML='<img src="'+esc(src)+'" alt="'+esc(current?.name||"Producto")+'">';z.addEventListener("click",()=>z.remove());document.body.appendChild(z)});
  $("pdMinus").addEventListener("click",()=>{qty=Math.max(1,qty-1);$("pdQty").textContent=qty;if(presentationOptions.length)updatePresentationSummary()});
- $("pdPlus").addEventListener("click",()=>{const stock=Number(current?.stock);const max=selectedPresentation&&Number.isFinite(stock)?Math.floor(stock/selectedPresentation):(Number.isFinite(stock)&&stock>0?stock:999);qty=Math.min(max>0?max:1,qty+1);$("pdQty").textContent=qty;if(presentationOptions.length)updatePresentationSummary()});
+ $("pdPlus").addEventListener("click",()=>{const stock=Number(current?.stock);const size=selectedPresentation?.units||0;const max=size&&Number.isFinite(stock)?Math.floor(stock/size):(Number.isFinite(stock)&&stock>0?stock:999);qty=Math.min(max>0?max:1,qty+1);$("pdQty").textContent=qty;if(presentationOptions.length)updatePresentationSummary()});
  $("pdAdd").addEventListener("click",()=>add(false));$("pdBuy").addEventListener("click",()=>add(true));
  $("pdFav").addEventListener("click",()=>{if(!current)return;let a=getFavs(),id=String(current.row);a=a.includes(id)?a.filter(x=>x!==id):a.concat(id);setFavs(a);$("pdFav").textContent=a.includes(id)?"♥ En favoritos":"♡ Añadir a favoritos";toast(a.includes(id)?"Añadido a favoritos":"Eliminado de favoritos")});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)close()});
