@@ -1,19 +1,22 @@
 # Sistema de pedidos de Fabi's Cake
 
-## Integración actual
-- La sección **Agenda tu pedido** vive en la página principal y utiliza la colección de productos ya cargada desde Firestore mediante `products-loader.js`.
-- El selector de productos y el resumen utilizan el carrito existente de `app.js`; no crean una segunda fuente de catálogo ni convierten monedas.
-- Los productos con precio publicado se suman por moneda. Los productos marcados para cotizar y los importes de entrega sin configuración se muestran como pendientes de confirmación.
-- La confirmación prepara el mensaje y abre WhatsApp. El carrito se conserva después de abrir el enlace para evitar pérdida de datos. El número de WhatsApp se toma de la constante `WHATSAPP_NUMBER` existente en `app.js` para evitar duplicar la configuración.
+## Flujo actual
+- El cliente agrega productos y ajusta cantidades en el catálogo y el carrito habituales de la tienda.
+- El botón **Continuar pedido** abre la ventana flotante `#orderModal`; el enlace **Agenda tu pedido** también permite abrirla.
+- La ventana muestra únicamente tres apartados: **Datos del cliente**, **Datos de la entrega** y **Resumen de compra**.
+- Datos del cliente: nombre y teléfono de contacto.
+- Datos de entrega: nombre de la persona que recibe, fecha, hora, ciudad/localidad y modalidad de entrega o recogida. La dirección se solicita solo cuando se elige entrega a domicilio.
+- El resumen se actualiza desde el carrito compartido. Agrupa los subtotales por moneda, sin conversiones; indica por separado productos pendientes de cotización y el costo de entrega por confirmar.
+- El botón final prepara el mensaje y abre WhatsApp. El carrito no se vacía automáticamente.
+- El número de WhatsApp se toma de la constante `WHATSAPP_NUMBER` existente en `app.js`.
 
-## Límite de persistencia detectado
-Las reglas actuales de `firestore.rules` permiten lectura pública y escritura administrativa solamente en `products` y `settings/currency`; la regla final deniega el resto de colecciones. Por tanto, el navegador no puede crear documentos de pedidos con la configuración vigente.
+## Ventana flotante
+La ventana se centra sobre la página con fondo oscurecido. Se cierra con el botón ✕, al tocar fuera o al pulsar Escape. En móviles ocupa la pantalla y el contenido se desplaza dentro de la ventana. El foco vuelve al control que la abrió.
 
-No se ha debilitado esa regla ni se ha agregado escritura pública. Para guardar pedidos en Firestore se necesita un endpoint confiable (por ejemplo, Cloud Function/Cloud Run con validación, control anti-spam y reglas adecuadas) que escriba usando credenciales del entorno servidor. Nunca se debe incluir una clave privada o cuenta de servicio en JavaScript público.
+## Persistencia y seguridad
+Las reglas actuales de `firestore.rules` permiten lectura pública y escritura administrativa solamente en `products` y `settings/currency`; el resto de colecciones queda denegado. Por tanto, el navegador no puede crear documentos de pedidos con la configuración vigente.
 
-## Referencias de imágenes
-El flujo web no adjunta archivos al mensaje prellenado de WhatsApp. El formulario indica que el cliente puede enviar la imagen de referencia directamente en el chat después de abrirlo.
+No se han debilitado esas reglas ni se ha agregado escritura pública. Los pedidos se confirman por WhatsApp. Para guardar pedidos en Firestore se necesita un endpoint confiable (por ejemplo, Cloud Function/Cloud Run con validación y control anti-spam) que escriba desde el entorno servidor. Nunca se debe incluir una clave privada o cuenta de servicio en JavaScript público.
 
-
-## Presentación como ventana flotante
-El formulario completo se presenta dentro de `#orderModal`, una ventana flotante centrada con fondo oscurecido. Se abre desde el enlace "Agenda tu pedido" y desde los accesos que invocan `openOrderModal()`. Puede cerrarse con el botón ✕, tocando el fondo exterior o pulsando Escape. En móviles ocupa la pantalla para facilitar el uso y mantiene el desplazamiento dentro de la ventana; al cerrarse devuelve el foco al control que la abrió. El formulario ya no se muestra como una sección insertada entre las secciones públicas.
+## Archivos de referencia
+El flujo no adjunta imágenes al mensaje prellenado de WhatsApp. Si el cliente necesita enviar una foto de referencia, podrá adjuntarla directamente en el chat después de abrir WhatsApp.

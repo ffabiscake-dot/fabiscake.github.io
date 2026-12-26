@@ -23,7 +23,7 @@
 <meta name="msapplication-tap-highlight" content="no">
 <link rel="manifest" href="manifest.json">
 <link rel="preload" as="image" href="assets/hero-reference.webp" fetchpriority="high">
-<link rel="stylesheet" href="css/style.css?v=33">
+<link rel="stylesheet" href="css/style.css?v=34">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -213,79 +213,46 @@
     <div class="order-modal-titlebar"><div class="section-head order-heading">
       <span class="eyebrow">Tu celebración, a tu manera</span>
       <h2 id="orderModalTitle">Agenda tu pedido</h2>
-      <p>Selecciona los productos del catálogo, personalízalos y cuéntanos los detalles de tu evento. Revisarás el resumen antes de enviarlo.</p>
+      <p>Completa tus datos, indica cómo deseas recibir el pedido y revisa tu carrito antes de confirmar.</p>
     </div><button type="button" class="order-modal-close" onclick="closeModal()" aria-label="Cerrar ventana de pedido">✕</button></div>
-    <div class="order-layout">
-      <div class="order-main">
-        <section class="order-panel" aria-labelledby="orderProductsTitle">
-          <div class="order-panel-head"><span class="order-step">01</span><div><h3 id="orderProductsTitle">Selecciona tus productos</h3><p>Los productos y precios provienen del catálogo actualizado.</p></div></div>
-          <div class="order-filters">
-            <label class="order-search-label" for="orderSearch">Buscar producto</label>
-            <input id="orderSearch" type="search" placeholder="Ej. cake de chocolate, cangrejitos…">
-            <label class="order-search-label" for="orderCategory">Categoría</label>
-            <select id="orderCategory"><option value="all">Todas las categorías</option></select>
+    <div class="order-simple-layout">
+      <form id="orderPageForm" class="order-simple-form" novalidate>
+        <section class="order-panel" aria-labelledby="orderBuyerTitle">
+          <div class="order-panel-head"><span class="order-step">01</span><div><h3 id="orderBuyerTitle">Datos del cliente</h3><p>Información de contacto para confirmar tu pedido.</p></div></div>
+          <div class="order-fields">
+            <div class="order-field-full"><label for="orderBuyerName">Nombre completo <em>*</em></label><input id="orderBuyerName" name="buyerName" autocomplete="name" required></div>
+            <div class="order-field-full"><label for="orderBuyerPhone">Teléfono de contacto <em>*</em></label><input id="orderBuyerPhone" name="buyerPhone" type="tel" autocomplete="tel" required placeholder="+53 5…"></div>
           </div>
-          <div id="orderProductGrid" class="order-product-grid" aria-live="polite"><p class="order-empty">Cargando el catálogo…</p></div>
         </section>
-        <section class="order-panel" aria-labelledby="orderPersonalTitle">
-          <div class="order-panel-head"><span class="order-step">02</span><div><h3 id="orderPersonalTitle">Personaliza tu pedido</h3><p>Abre cada producto agregado para indicar los detalles especiales.</p></div></div>
-          <div id="orderCartItems" class="order-cart-items"><p class="order-empty">Todavía no has agregado productos.</p></div>
+        <section class="order-panel" aria-labelledby="orderDeliveryTitle">
+          <div class="order-panel-head"><span class="order-step">02</span><div><h3 id="orderDeliveryTitle">Datos de la entrega</h3><p>Indica quién recibe el pedido, cuándo y dónde.</p></div></div>
+          <div class="order-fields">
+            <div class="order-field-full"><label for="orderRecipient">Nombre de la persona que recibe el pedido <em>*</em></label><input id="orderRecipient" name="recipient" autocomplete="name" required></div>
+            <div><label for="orderDate">Fecha de entrega <em>*</em></label><input id="orderDate" type="date" required></div>
+            <div><label for="orderTime">Hora de entrega <em>*</em></label><input id="orderTime" type="time" required></div>
+            <div class="order-field-full"><label for="orderCity">Ciudad o localidad <em>*</em></label><input id="orderCity" required value="Contramaestre" autocomplete="address-level2"></div>
+          </div>
+          <div class="order-delivery-options">
+            <label><input type="radio" name="orderDelivery" value="Entrega a domicilio" checked> <span><b>Entrega a domicilio</b><small>El costo se confirma según la distancia.</small></span></label>
+            <label><input type="radio" name="orderDelivery" value="Recogida en el establecimiento"> <span><b>Recoger en el establecimiento</b><small>Coordinaremos el horario por WhatsApp.</small></span></label>
+          </div>
+          <div id="orderAddressFields" class="order-fields">
+            <div class="order-field-full"><label for="orderAddress">Dirección / calle <em>*</em></label><input id="orderAddress" autocomplete="street-address" required></div>
+            <div><label for="orderHouse">Número de vivienda</label><input id="orderHouse"></div>
+            <div><label for="orderReferences">Referencias para localizarte</label><input id="orderReferences" placeholder="Punto de referencia, color de la casa…"></div>
+          </div>
+          <div id="orderPickupInfo" class="order-pickup-info" hidden><b>Recogida en establecimiento</b><span>Maffo, municipio Contramaestre, Santiago de Cuba, Cuba.</span><small>La ubicación y el horario se coordinarán al confirmar el pedido.</small></div>
         </section>
-        <form id="orderPageForm" novalidate>
-          <section class="order-panel" aria-labelledby="orderBuyerTitle">
-            <div class="order-panel-head"><span class="order-step">03</span><div><h3 id="orderBuyerTitle">Datos del comprador</h3><p>¿Quién realiza el pedido?</p></div></div>
-            <div class="order-fields">
-              <div><label for="orderBuyerName">Nombre completo <em>*</em></label><input id="orderBuyerName" name="buyerName" autocomplete="name" required></div>
-              <div><label for="orderBuyerPhone">Teléfono de contacto <em>*</em></label><input id="orderBuyerPhone" name="buyerPhone" type="tel" autocomplete="tel" required placeholder="+53 5…"></div>
-              <div class="order-field-full"><label for="orderBuyerEmail">Correo electrónico (opcional)</label><input id="orderBuyerEmail" name="buyerEmail" type="email" autocomplete="email" placeholder="tucorreo@mail.com"></div>
-            </div>
-          </section>
-          <section class="order-panel" aria-labelledby="orderEventTitle">
-            <div class="order-panel-head"><span class="order-step">04</span><div><h3 id="orderEventTitle">Información del evento</h3><p>Ayúdanos a preparar tu pedido para la ocasión.</p></div></div>
-            <div class="order-fields">
-              <div class="order-field-full"><label for="orderRecipient">Nombre de la persona que recibe el pedido <em>*</em></label><input id="orderRecipient" name="recipient" required autocomplete="name"></div>
-              <div><label for="orderEventType">Tipo de evento <em>*</em></label><select id="orderEventType" required><option value="">Selecciona…</option><option>Cumpleaños</option><option>Bodas</option><option>Quinceañeras</option><option>Bautizos</option><option>Aniversarios</option><option>Eventos empresariales</option><option value="Otro">Otro</option></select></div>
-              <div id="orderOtherEventWrap" hidden><label for="orderOtherEvent">Especifica el evento <em>*</em></label><input id="orderOtherEvent"></div>
-              <div><label for="orderDate">Fecha del evento <em>*</em></label><input id="orderDate" type="date" required></div>
-              <div><label for="orderTime">Hora del evento o entrega <em>*</em></label><input id="orderTime" type="time" required></div>
-              <div><label for="orderGuests">Número de invitados</label><input id="orderGuests" type="number" min="1" step="1" placeholder="Ej. 25"></div>
-              <div><label for="orderCity">Ciudad <em>*</em></label><input id="orderCity" required value="Contramaestre" autocomplete="address-level2"></div>
-            </div>
-          </section>
-          <section class="order-panel" aria-labelledby="orderDeliveryTitle">
-            <div class="order-panel-head"><span class="order-step">05</span><div><h3 id="orderDeliveryTitle">Entrega del pedido</h3><p>Elige cómo deseas recibirlo.</p></div></div>
-            <div class="order-delivery-options">
-              <label><input type="radio" name="orderDelivery" value="Entrega a domicilio" checked> <span><b>Entrega a domicilio</b><small>El costo se confirma según la distancia.</small></span></label>
-              <label><input type="radio" name="orderDelivery" value="Recogida en el establecimiento"> <span><b>Recogida en el establecimiento</b><small>Te indicaremos la coordinación por WhatsApp.</small></span></label>
-            </div>
-            <div id="orderAddressFields" class="order-fields">
-              <div class="order-field-full"><label for="orderAddress">Dirección / calle <em>*</em></label><input id="orderAddress" autocomplete="street-address" required></div>
-              <div><label for="orderHouse">Número de vivienda</label><input id="orderHouse"></div>
-              <div><label for="orderReferences">Referencias para localizarte</label><input id="orderReferences" placeholder="Punto de referencia, color de la casa…"></div>
-            </div>
-            <div id="orderPickupInfo" class="order-pickup-info" hidden><b>Recogida en establecimiento</b><span>Maffo, municipio Contramaestre, Santiago de Cuba, Cuba.</span><small>La ubicación y el horario de recogida se coordinarán al confirmar el pedido.</small></div>
-          </section>
-          <section class="order-panel" aria-labelledby="orderNotesTitle">
-            <div class="order-panel-head"><span class="order-step">06</span><div><h3 id="orderNotesTitle">Observaciones especiales</h3><p>Cuéntanos cualquier detalle que debamos tener en cuenta.</p></div></div>
-            <div class="order-fields"><div class="order-field-full"><label for="orderNotes">Indicaciones adicionales, alergias o restricciones alimentarias</label><textarea id="orderNotes" rows="4" placeholder="Colores, dedicatorias, alergias, restricciones alimentarias u otras solicitudes…"></textarea></div></div>
-          </section>
-        </form>
-      </div>
-      <aside class="order-summary-wrap" aria-label="Resumen del pedido">
-        <div class="order-summary-card">
-          <span class="order-summary-kicker">Tu selección</span><h3>Resumen del pedido</h3>
-          <div id="orderSummaryItems"><p class="order-empty">Agrega productos para ver el resumen.</p></div>
+        <section class="order-panel order-summary-panel" aria-labelledby="orderSummaryTitle">
+          <div class="order-panel-head"><span class="order-step">03</span><div><h3 id="orderSummaryTitle">Resumen de compra</h3><p>Comprueba los productos y cantidades de tu carrito.</p></div></div>
+          <div id="orderSummaryItems"><p class="order-empty">Tu carrito está vacío. Agrega productos desde el catálogo.</p></div>
           <div id="orderSummaryTotals"></div>
-          <p class="order-delivery-disclaimer">El costo de entrega no está configurado en la tienda y se confirmará por WhatsApp. Los productos personalizados o sin precio publicado quedan pendientes de cotización.</p>
-          <button type="button" id="orderReviewButton" class="btn order-review-btn">Revisar y confirmar datos</button>
+          <p class="order-delivery-disclaimer">El costo de entrega se confirma por WhatsApp. Los productos sin precio publicado quedan pendientes de cotización.</p>
+          <button type="submit" id="orderSendButton" class="btn btn-send-wa order-send-simple">Confirmar pedido por WhatsApp</button>
           <p id="orderFormStatus" class="order-form-status" role="status" aria-live="polite"></p>
-          <div id="orderReviewPanel" class="order-review-panel" hidden>
-            <h4>Revisa antes de enviar</h4><p>Comprueba que los productos, personalizaciones y datos del evento sean correctos. Al continuar se abrirá WhatsApp con el resumen.</p>
-            <button type="button" id="orderSendButton" class="btn btn-send-wa">Enviar pedido por WhatsApp</button>
-          </div>
           <a id="orderWhatsAppFallback" class="order-wa-fallback" target="_blank" rel="noopener noreferrer" hidden>Si WhatsApp no se abrió, toca aquí para continuar</a>
-        </div>
-      </aside>
+        </section>
+      </form>
     </div>
   </div>
 </section>
@@ -429,7 +396,7 @@
 <script src="js/site.js?v=6"></script>?v=6"></script>
 <script type="module" src="js/products-loader.js?v=17"></script>
 <script src="js/app.js?v=20"></script>
-<script src="js/order-system.js?v=1"></script>
+<script src="js/order-system.js?v=2"></script>
 <script src="js/product-detail.js?v=9"></script>
 <script>
 if ('serviceWorker' in navigator) {
