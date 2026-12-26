@@ -13,3 +13,7 @@ No se ha debilitado esa regla ni se ha agregado escritura pública. Para guardar
 
 ## Referencias de imágenes
 El flujo web no adjunta archivos al mensaje prellenado de WhatsApp. El formulario indica que el cliente puede enviar la imagen de referencia directamente en el chat después de abrirlo.
+
+
+## Presentación como ventana flotante
+El formulario completo se presenta dentro de `#orderModal`, una ventana flotante centrada con fondo oscurecido. Se abre desde el enlace "Agenda tu pedido" y desde los accesos que invocan `openOrderModal()`. Puede cerrarse con el botón ✕, tocando el fondo exterior o pulsando Escape. En móviles ocupa la pantalla para facilitar el uso y mantiene el desplazamiento dentro de la ventana; al cerrarse devuelve el foco al control que la abrió. El formulario ya no se muestra como una sección insertada entre las secciones públicas.

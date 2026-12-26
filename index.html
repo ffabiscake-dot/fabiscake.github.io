@@ -23,7 +23,7 @@
 <meta name="msapplication-tap-highlight" content="no">
 <link rel="manifest" href="manifest.json">
 <link rel="preload" as="image" href="assets/hero-reference.webp" fetchpriority="high">
-<link rel="stylesheet" href="css/style.css?v=32">
+<link rel="stylesheet" href="css/style.css?v=33">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -85,7 +85,7 @@
       <a href="#servicios" onclick="closeNav()">Servicios</a>
       <a href="#galeria" onclick="closeNav()">Galería</a>
       <a href="#nosotros" onclick="closeNav()">Nosotros</a>
-      <a href="#agenda-pedido" onclick="closeNav()">Agenda tu pedido</a>
+      <a href="#agenda-pedido" onclick="closeNav();openOrderModal();return false;" aria-haspopup="dialog">Agenda tu pedido</a>
       <a href="#contacto" onclick="closeNav()">Contacto</a>
     </nav>
     <div class="nav-actions">
@@ -205,13 +205,16 @@
 <div class="ribbon"></div>
 
 
-<section id="agenda-pedido" class="section order-section">
+<div class="order-modal" id="orderModal" hidden>
+  <button type="button" class="order-modal-backdrop" onclick="closeModal()" aria-label="Cerrar ventana de pedido"></button>
+  <div class="order-modal-dialog">
+<section id="agenda-pedido" class="order-section" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
   <div class="wrap">
-    <div class="section-head order-heading">
+    <div class="order-modal-titlebar"><div class="section-head order-heading">
       <span class="eyebrow">Tu celebración, a tu manera</span>
-      <h2>Agenda tu pedido</h2>
+      <h2 id="orderModalTitle">Agenda tu pedido</h2>
       <p>Selecciona los productos del catálogo, personalízalos y cuéntanos los detalles de tu evento. Revisarás el resumen antes de enviarlo.</p>
-    </div>
+    </div><button type="button" class="order-modal-close" onclick="closeModal()" aria-label="Cerrar ventana de pedido">✕</button></div>
     <div class="order-layout">
       <div class="order-main">
         <section class="order-panel" aria-labelledby="orderProductsTitle">
@@ -287,6 +290,8 @@
   </div>
 </section>
 
+  </div>
+</div>
 
 <div class="ribbon"></div>
 
@@ -423,7 +428,7 @@
 
 <script src="js/site.js?v=6"></script>?v=6"></script>
 <script type="module" src="js/products-loader.js?v=17"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/order-system.js?v=1"></script>
 <script src="js/product-detail.js?v=9"></script>
 <script>
