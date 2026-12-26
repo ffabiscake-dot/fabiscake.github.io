@@ -1866,3 +1866,37 @@ body.order-modal-open{overflow:hidden}
   .order-modal-close{width:38px;height:38px;flex-basis:38px}
   .order-modal .order-summary-wrap{position:static}
 }
+
+
+/* Formulario simplificado: cliente, entrega y compra */
+.order-modal-dialog{width:min(720px,96vw)}
+.order-modal .order-section{padding:24px 24px 30px}
+.order-modal-titlebar{max-width:none;margin-bottom:18px}
+.order-modal-titlebar .order-heading{max-width:none}
+.order-simple-layout,.order-simple-form{display:grid;gap:14px;min-width:0}
+.order-simple-form .order-panel{padding:20px;border-radius:16px}
+.order-simple-form .order-panel-head{margin-bottom:16px}
+.order-simple-form .order-panel-head h3{font-size:18px}
+.order-simple-form .order-fields{gap:12px}
+.order-simple-form .order-fields input{min-height:44px}
+.order-simple-form .order-delivery-options{margin:16px 0 12px;grid-template-columns:1fr 1fr}
+.order-simple-form .order-summary-panel{background:#fff;border-color:#e8cbd7}
+.order-simple-form .order-summary-panel .order-panel-head{margin-bottom:8px}
+.order-simple-form .order-summary-item{align-items:center}
+.order-simple-form .order-send-simple{width:100%;min-height:48px;justify-content:center;margin-top:14px;background:#8c2b50;color:#fff}
+.order-simple-form .order-send-simple:disabled{opacity:.5;cursor:not-allowed}
+.order-modal .order-summary-item img,.order-modal .order-summary-placeholder{width:48px;height:48px;flex:0 0 48px;object-fit:contain;border-radius:9px;background:#fff2f6}
+.order-modal .order-summary-meta{min-width:0;flex:1;display:grid;gap:3px}
+.order-modal .order-summary-meta span{font-weight:700;line-height:1.35}
+.order-modal .order-summary-meta small{font-size:11px;line-height:1.4;color:var(--text-muted);overflow-wrap:anywhere}
+.order-modal .order-summary-item>b{font-size:12px;white-space:nowrap}
+@media(max-width:700px){
+  .order-modal-dialog{width:100%}
+  .order-modal .order-section{padding:18px 12px 24px}
+  .order-modal-titlebar{margin-bottom:14px}
+  .order-simple-form .order-panel{padding:16px 13px}
+  .order-simple-form .order-fields{grid-template-columns:1fr}
+  .order-simple-form .order-field-full{grid-column:1}
+  .order-simple-form .order-delivery-options{grid-template-columns:1fr}
+  .order-modal .order-summary-item{align-items:flex-start}
+}
