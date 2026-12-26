@@ -1900,3 +1900,85 @@ body.order-modal-open{overflow:hidden}
   .order-simple-form .order-delivery-options{grid-template-columns:1fr}
   .order-modal .order-summary-item{align-items:flex-start}
 }
+
+
+/* ===== CATÁLOGO AGRUPADO POR CATEGORÍAS ===== */
+#catalogo #productGrid.catalog-grouped{
+  grid-template-columns:minmax(0,1fr);
+  gap:30px;
+}
+#catalogo .catalog-category{
+  grid-column:1/-1;
+  width:100%;
+  min-width:0;
+}
+#catalogo .catalog-category-heading{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:14px;
+  margin:0 0 14px;
+  padding:0 0 11px;
+  border-bottom:1px solid #efdee5;
+}
+#catalogo .catalog-category-titleline{
+  min-width:0;
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:9px;
+}
+#catalogo .catalog-category-heading h3{
+  margin:0;
+  color:#762443;
+  font:700 clamp(18px,2vw,23px)/1.25 Inter,"Segoe UI",Roboto,Arial,sans-serif;
+  text-align:left;
+}
+#catalogo .catalog-category-count{
+  color:#91848a;
+  font:500 12px/1.4 Inter,"Segoe UI",Roboto,Arial,sans-serif;
+}
+#catalogo .category-jump{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:34px;
+  padding:6px 11px;
+  border:1px solid #ead5de;
+  border-radius:999px;
+  background:#fff8fb;
+  color:#812748;
+  font:700 11px/1.2 Inter,"Segoe UI",Roboto,Arial,sans-serif;
+  cursor:pointer;
+}
+#catalogo .category-jump:hover,
+#catalogo .category-jump:focus-visible{
+  border-color:#c999ab;
+  background:#fff0f5;
+}
+#catalogo .category-products{
+  width:100%;
+  min-width:0;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:stretch;
+  gap:28px 22px;
+}
+@media(min-width:641px) and (max-width:860px){
+  #catalogo .category-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+}
+@media(max-width:640px){
+  #catalogo #productGrid.catalog-grouped{gap:25px}
+  #catalogo .catalog-category-heading{align-items:flex-start;gap:8px}
+  #catalogo .catalog-category-heading h3{font-size:18px}
+  #catalogo .catalog-category-count{font-size:11px}
+  #catalogo .category-jump{min-height:31px;padding:5px 9px;font-size:10px}
+  #catalogo .category-products{
+    width:100%;
+    max-width:420px;
+    margin-inline:auto;
+    grid-template-columns:minmax(0,1fr);
+    gap:18px;
+  }
+}
