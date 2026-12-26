@@ -6,7 +6,7 @@ import {
   auth, db,
   onAuthStateChanged, signInWithEmailAndPassword, signOut,
   collection, doc, addDoc, updateDoc, deleteDoc, getDocs,
-  query, orderBy, onSnapshot, serverTimestamp, getDoc, setDoc
+  query, orderBy, onSnapshot, serverTimestamp
 } from "../js/firebase-init.js";
 import { sortProducts, isHiddenProduct } from "../js/products-model.js";
 
@@ -218,7 +218,6 @@ onAuthStateChanged(auth, (user) => {
     loginScreen.hidden = true;
     adminApp.hidden = false;
     listenToProducts();
-    loadCurrencyConfig();
   } else {
     if (user) signOut(auth);
     adminApp.hidden = true;
@@ -246,55 +245,6 @@ loginForm.addEventListener("submit", async (e) => {
 });
 
 $("logout-btn").addEventListener("click", () => signOut(auth));
-
-let currencyConfig = { displayCurrency: "CUP", usdRate: 0, eurRate: 0 };
-const CURRENCY_DOC = doc(db, "settings", "currency");
-
-async function loadCurrencyConfig() {
-  try {
-    const snap = await getDoc(CURRENCY_DOC);
-    if (snap.exists()) currencyConfig = { ...currencyConfig, ...snap.data() };
-    $("currency-display").value = currencyConfig.displayCurrency || "CUP";
-    $("currency-usd-rate").value = currencyConfig.usdRate || "";
-    $("currency-eur-rate").value = currencyConfig.eurRate || "";
-    updateCurrencyPreview();
-  } catch (err) { showToast("No se pudo cargar la configuración de moneda: " + err.message, "error"); }
-}
-
-function convertCurrencyAmount(amount, from, to, usdRate, eurRate) {
-  const cupValue = from === "CUP" ? amount : from === "USD" ? amount * usdRate : amount * eurRate;
-  return to === "CUP" ? cupValue : to === "USD" ? cupValue / usdRate : cupValue / eurRate;
-}
-
-function updateCurrencyPreview() {
-  const amount = Number($("convert-amount").value);
-  const from = $("convert-from").value;
-  const to = $("convert-to").value;
-  const usd = Number($("currency-usd-rate").value);
-  const eur = Number($("currency-eur-rate").value);
-  const output = $("convert-result");
-  if (!Number.isFinite(amount) || amount < 0) { output.textContent = "Introduce un importe válido."; return; }
-  if ((from === "USD" && !(usd > 0)) || (from === "EUR" && !(eur > 0)) || (to === "USD" && !(usd > 0)) || (to === "EUR" && !(eur > 0))) { output.textContent = "Introduce la tasa necesaria para las monedas seleccionadas."; return; }
-  const converted = convertCurrencyAmount(amount, from, to, usd, eur);
-  output.textContent = Number.isFinite(converted) ? amount.toLocaleString("es", { maximumFractionDigits: 2 }) + " " + from + " = " + converted.toLocaleString("es", { maximumFractionDigits: 2 }) + " " + to : "No se pudo realizar la conversión.";
-}
-
-["convert-amount", "convert-from", "convert-to", "currency-usd-rate", "currency-eur-rate"].forEach(id => $(id).addEventListener("input", updateCurrencyPreview));
-$("currency-display").addEventListener("change", updateCurrencyPreview);
-$("currency-save").addEventListener("click", async () => {
-  const displayCurrency = $("currency-display").value;
-  const usdRate = Number($("currency-usd-rate").value);
-  const eurRate = Number($("currency-eur-rate").value);
-  if ((displayCurrency === "USD" && !(usdRate > 0)) || (displayCurrency === "EUR" && !(eurRate > 0))) { showToast("Introduce una tasa mayor que cero para la moneda seleccionada.", "error"); return; }
-  if (($("currency-usd-rate").value && !(usdRate > 0)) || ($("currency-eur-rate").value && !(eurRate > 0))) { showToast("Las tasas deben ser números mayores que cero.", "error"); return; }
-  const btn = $("currency-save"); btn.disabled = true; btn.textContent = "Guardando...";
-  try {
-    currencyConfig = { displayCurrency, usdRate, eurRate, updatedAt: serverTimestamp() };
-    await setDoc(CURRENCY_DOC, currencyConfig, { merge: true });
-    showToast("Configuración de moneda guardada ✔", "success");
-  } catch (err) { showToast("Error guardando moneda: " + err.message, "error"); }
-  finally { btn.disabled = false; btn.textContent = "Guardar configuración"; }
-});
 
 let unsubscribeProducts = null;
 
@@ -404,7 +354,7 @@ function openNewModal() {
   currentExtraImageBlobs = [];
   existingMainImageUrl = "";
   existingExtraUrls = [];
-  $("f-currency").value = currencyConfig.displayCurrency || "CUP";
+  $("f-currency").value = "CUP";
   renderPresentationRows([]);
   $("main-image-preview").hidden = true;
   $("main-image-preview").removeAttribute("src");
