@@ -480,7 +480,7 @@ function initFabWhatsapp(){
 window.FabisCakeCart = {
   snapshot: () => cart.map(item => ({...item})),
   add: (row, qty, presentation) => addToCart(row, qty, presentation, {silent:true}),
-  addQuote: (row) => {
+  addQuote: (row, presentation) => {
     const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
     if(!p||p.estado==="Agotado")return false;
     const variant=presentation&&Number(presentation.presentationSize)>0?presentation:null;
