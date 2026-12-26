@@ -86,7 +86,15 @@
   const stock=Number.isFinite(Number(p.stock))?Number(p.stock):null,sold=p.estado==="Agotado"||stock===0;
   $("pdStock").textContent=sold?"Agotado":stock!==null?"Disponible · Existencias: "+stock:"Disponible";$("pdStock").className="pd-stock"+(sold?" out":"");
   images=[p.img,...(Array.isArray(p.imagenes)?p.imagenes:[])].filter(Boolean).map(toImg);
-  if(images.length){setImage(0);$("pdThumbs").innerHTML=images.map((src,i)=>'<button class="pd-thumb" type="button" data-index="'+i+'" aria-label="Ver fotografía '+(i+1)+'" aria-pressed="'+(i===0)+'"><img src="'+esc(src)+'" alt="" loading="lazy"></button>').join("")}else{$("pdMain").innerHTML='<div aria-label="Sin fotografía">🎂</div>';$("pdThumbs").innerHTML=""}
+  if(images.length){
+    setImage(0);
+    $("pdThumbs").innerHTML=images.map((src,i)=>'<button class="pd-thumb" type="button" data-index="'+i+'" aria-label="Ver fotografía '+(i+1)+'" aria-pressed="'+(i===0)+'"><img src="'+esc(src)+'" alt="" loading="lazy"></button>').join("");
+    $("pdThumbs").hidden=images.length<=1;
+  }else{
+    $("pdMain").innerHTML='<div aria-label="Sin fotografía">🎂</div>';
+    $("pdThumbs").innerHTML="";
+    $("pdThumbs").hidden=true;
+  }
   presentationOptions=getPresentationOptions(p);selectedPresentation=null;
   $("pdQty").textContent=qty;const fav=getFavs().includes(String(p.row));$("pdFav").textContent=fav?"♥ En favoritos":"♡ Añadir a favoritos";
   $("pdAdd").disabled=$("pdBuy").disabled=sold;$("pdAdd").textContent=sold?"Producto agotado":"Agregar al carrito";renderPresentationPicker();
