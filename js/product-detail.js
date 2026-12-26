@@ -11,7 +11,7 @@
  const getFavs=()=>{try{return JSON.parse(localStorage.getItem(favKey)||"[]")}catch(_){return []}};
  const setFavs=a=>localStorage.setItem(favKey,JSON.stringify(a));
  const modal=document.createElement("div");modal.className="product-detail-overlay";modal.hidden=true;modal.innerHTML=`
- <article class="product-detail" role="dialog" aria-modal="true" aria-labelledby="pdTitle">
+ <article class="product-detail" role="dialog" aria-modal="true" aria-labelledby="pdTitle" tabindex="-1">
   <header class="pd-header"><button class="pd-head-btn" data-close type="button">← Regresar</button><div class="pd-header-actions"><button class="pd-head-btn" data-close type="button" aria-label="Cerrar ficha">✕ Cerrar</button></div></header>
   <div class="pd-layout"><section class="pd-gallery" aria-label="Fotografías del producto"><div class="pd-main-image" id="pdMain"></div><div class="pd-thumbs" id="pdThumbs"></div></section>
   <section class="pd-info"><span class="pd-kicker">Fabi's Cake · Catálogo</span><h2 class="pd-title" id="pdTitle"></h2><div class="pd-meta" id="pdMeta"></div><p class="pd-desc" id="pdDesc"></p><div class="pd-price-line" id="pdPrice"></div><div class="pd-presentation" id="pdPackagePicker" hidden><div class="pd-presentation-head"><strong>Elige tu presentación</strong><span>Unidades por paquete</span></div><div class="pd-presentation-options" id="pdPackageOptions" role="group" aria-label="Presentación del producto"></div><p class="pd-presentation-summary" id="pdPackageSummary" aria-live="polite"></p></div><p class="pd-stock" id="pdStock"></p>
@@ -20,7 +20,8 @@
   <section class="pd-sections"><div class="pd-section"><h3>Descripción completa</h3><p id="pdFullDesc"></p></div><div class="pd-section"><h3>Características y especificaciones</h3><p id="pdSpecs"></p></div><div class="pd-section"><h3>Presentación y disponibilidad</h3><p id="pdPresentation"></p></div></section>
   <section class="pd-related" id="pdRelatedWrap"><h3>También te puede interesar</h3><div class="pd-related-grid" id="pdRelated"></div></section>
  </article>`;
- document.body.appendChild(modal);
+ const detailPanel=modal.querySelector('.product-detail');
+  document.body.appendChild(modal);
  const $=id=>document.getElementById(id);
 
  const normalizeProductName=name=>String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
@@ -92,7 +93,12 @@
    const related=(window.PRODUCTS||[]).filter(x=>String(x.row)!==String(p.row)&&(x.cat===p.cat||Array.isArray(x.cat)&&x.cat.includes(p.cat))).slice(0,4);
    $("pdRelated").innerHTML=related.map(x=>'<button type="button" class="pd-related-card" data-related="'+esc(x.row)+'">' +(x.img?'<img src="'+esc(toImg(x.img))+'" alt="" loading="lazy">':'<span>🎂</span>')+'<strong>'+esc(x.name)+'</strong><span>'+(x.unit==="cotizar"?"Consultar":formatPrice(x.price,x.currency||"CUP"))+'</span></button>').join("");
   $("pdRelatedWrap").hidden=!related.length;
-  modal.hidden=false;document.body.style.overflow="hidden";$("pdAdd").focus();
+  // Abrir siempre al principio de la ficha; enfocar el botón de compra hacía saltar la vista móvil hacia abajo.
+  detailPanel.scrollTop=0;
+  modal.hidden=false;
+  document.body.style.overflow="hidden";
+  detailPanel.scrollTop=0;
+  detailPanel.focus({preventScroll:true});
  }
  function add(buy){if(!current)return;const isPack=!!selectedPresentation;const packs=Math.max(1,qty);if(isPack&&(selectedPresentation.price===null||!Number.isFinite(Number(selectedPresentation.price)))){toast("Configura el precio de esta presentación desde Administración");return}const count=isPack?selectedPresentation.units*packs:packs;const hasStock=current.stock!==undefined&&current.stock!==null&&current.stock!=="";const max=hasStock?Number(current.stock):Infinity;if(count>max){toast("No hay existencias suficientes para esa presentación");return}if(typeof window.addToCart!=="function"){toast("No se pudo acceder al carrito");return}const presentation=isPack?{presentationSize:selectedPresentation.units,presentationPacks:packs,presentationTitle:selectedPresentation.title,presentationPrice:Number(selectedPresentation.price),presentationCurrency:selectedPresentation.currency}:null;close();window.addToCart(current.row,count,presentation);if(buy)toast("Producto añadido. Continúa con tu pedido.");else toast(isPack?packs+" "+(packs===1?"paquete":"paquetes")+" de "+selectedPresentation.units+" unidades agregado(s)":"Producto agregado al carrito")}
  grid.addEventListener("click",e=>{if(e.target.closest("button,a,input"))return;const card=e.target.closest(".card");if(!card)return;const row=card.dataset.productRow;const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));if(p)open(p.row,card)});
