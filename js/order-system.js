@@ -45,10 +45,11 @@
     target.innerHTML = products.map(p => {
       const variants = Array.isArray(p.presentations) ? p.presentations.filter(v => Number(v.units) > 0) : [];
       const price = p.unit === "cotizar" ? "Precio a cotizar" : money(p.price, p.currency || "CUP");
+      const stockLabel = Number.isFinite(Number(p.stock)) && p.stock !== null ? (Number(p.stock) > 0 ? Number(p.stock) + " disponibles" : "Agotado") : (p.estado === "Agotado" ? "Agotado" : "Disponible");
       const img = p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<span class="order-product-placeholder">' + esc(p.icon || "🎂") + '</span>';
       const select = variants.length ? '<label class="order-variant-label" for="orderVariant-' + esc(p.row) + '">Presentación</label><select class="order-variant" id="orderVariant-' + esc(p.row) + '" data-variant="' + esc(p.row) + '">' + variants.map(v => '<option value="' + Number(v.units) + '">' + esc(v.title || (v.units + " unidades")) + ' — ' + (v.price == null ? "A cotizar" : money(v.price, v.currency || p.currency || "CUP")) + '</option>').join("") + '</select>' : "";
       const disabled = p.estado === "Agotado";
-      return '<article class="order-product-card"><div class="order-product-image">' + img + '</div><div class="order-product-info"><h4>' + esc(p.name) + '</h4><p>' + esc(p.desc || "") + '</p><strong>' + price + '</strong>' + (p.estado === "Agotado" ? '<span class="order-stock out">Agotado</span>' : '<span class="order-stock">Disponible</span>') + select + '<button type="button" class="order-add-product" data-add-product="' + esc(p.row) + '"' + (disabled ? " disabled" : "") + '>' + (disabled ? "No disponible" : "＋ Agregar al pedido") + '</button></div></article>';
+      return '<article class="order-product-card"><div class="order-product-image">' + img + '</div><div class="order-product-info"><h4>' + esc(p.name) + '</h4><p>' + esc(p.desc || "") + '</p><strong>' + price + '</strong>' + (stockLabel === "Agotado" ? '<span class="order-stock out">Agotado</span>' : '<span class="order-stock">' + esc(stockLabel) + '</span>') + select + '<button type="button" class="order-add-product" data-add-product="' + esc(p.row) + '"' + (disabled ? " disabled" : "") + '>' + (disabled ? "No disponible" : "＋ Agregar al pedido") + '</button></div></article>';
     }).join("");
   }
   function getCustom(item) {
@@ -206,7 +207,8 @@
     $("orderSendButton").addEventListener("click", sendToWhatsApp);
     $("orderPageForm").addEventListener("submit", submit);
     const min = new Date(); min.setDate(min.getDate() + 3);
-    $("orderDate").min = min.toISOString().slice(0,10);
+    const localMin = [min.getFullYear(), String(min.getMonth()+1).padStart(2,"0"), String(min.getDate()).padStart(2,"0")].join("-");
+    $("orderDate").min = localMin;
     $("orderDate").value = "";
   }
   function updateDelivery() {

@@ -38,7 +38,7 @@ const SERVICES = [
 let cart = JSON.parse(sessionStorage.getItem('fc_cart') || '[]');
 let activeCat = 'all';
 
-function saveCart(){ sessionStorage.setItem('fc_cart', JSON.stringify(cart)); renderCart(); }
+function saveCart(){ sessionStorage.setItem('fc_cart', JSON.stringify(cart)); renderCart(); window.dispatchEvent(new Event('fc-cart-updated')); }
 
 /* ===================== CARGA DEL CATÁLOGO ===================== */
 let catalogReady = false;
