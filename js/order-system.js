@@ -124,6 +124,8 @@
     const other = field("orderEventType") === "Otro";
     $("orderOtherEvent").required = other;
     if (!form.reportValidity()) { $("orderFormStatus").textContent = "Revisa los campos obligatorios marcados."; return false; }
+    const phoneDigits = field("orderBuyerPhone").replace(/\D/g, "");
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) { $("orderFormStatus").textContent = "Introduce un teléfono válido con entre 7 y 15 dígitos."; $("orderBuyerPhone").focus(); return false; }
     if (field("orderDate") < $("orderDate").min) { $("orderFormStatus").textContent = "Selecciona una fecha con al menos 72 horas de anticipación."; $("orderDate").focus(); return false; }
     if (other && !field("orderOtherEvent")) { $("orderOtherEvent").focus(); return false; }
     $("orderFormStatus").textContent = "";
@@ -165,7 +167,7 @@
     state.sending = true;
     const button = $("orderSendButton"); button.disabled = true; button.textContent = "Preparando pedido…";
     const message = buildMessage();
-    const url = "https://wa.me/5352076748?text=" + encodeURIComponent(message);
+    const url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
     $("orderWhatsAppFallback").href = url;
     $("orderWhatsAppFallback").hidden = false;
     const opened = window.open(url, "_blank");
@@ -186,7 +188,7 @@
       if (variants.length && select) {
         const variant = variants.find(v => Number(v.units) === Number(select.value));
         if (variant && variant.price != null && Number.isFinite(Number(variant.price))) cartApi().add(row, 1, {presentationSize:variant.units,presentationPacks:1,presentationTitle:variant.title,presentationPrice:Number(variant.price),presentationCurrency:variant.currency || product.currency || "CUP"});
-        else cartApi().addQuote(row, variant);
+        else cartApi().addQuote(row, {presentationSize:variant.units,presentationTitle:variant.title,presentationCurrency:variant.currency || product.currency || "CUP"});
       } else if (product.unit === "cotizar") cartApi().addQuote(row);
       else cartApi().add(row, 1);
       refresh();

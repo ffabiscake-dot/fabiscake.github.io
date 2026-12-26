@@ -4,7 +4,7 @@
 - La sección **Agenda tu pedido** vive en la página principal y utiliza la colección de productos ya cargada desde Firestore mediante `products-loader.js`.
 - El selector de productos y el resumen utilizan el carrito existente de `app.js`; no crean una segunda fuente de catálogo ni convierten monedas.
 - Los productos con precio publicado se suman por moneda. Los productos marcados para cotizar y los importes de entrega sin configuración se muestran como pendientes de confirmación.
-- La confirmación prepara el mensaje y abre WhatsApp. El carrito se conserva después de abrir el enlace para evitar pérdida de datos.
+- La confirmación prepara el mensaje y abre WhatsApp. El carrito se conserva después de abrir el enlace para evitar pérdida de datos. El número de WhatsApp se toma de la constante `WHATSAPP_NUMBER` existente en `app.js` para evitar duplicar la configuración.
 
 ## Límite de persistencia detectado
 Las reglas actuales de `firestore.rules` permiten lectura pública y escritura administrativa solamente en `products` y `settings/currency`; la regla final deniega el resto de colecciones. Por tanto, el navegador no puede crear documentos de pedidos con la configuración vigente.

@@ -327,60 +327,8 @@ function openOrderModal(){
 function closeModal(){ /* El formulario ahora forma parte de la página; no se abre ninguna ventana modal. */ }
 
 function sendOrder(e){
-  e.preventDefault();
-  if(window.FabisOrderSystem)return window.FabisOrderSystem.submit(e);
-  return false;
-  const name = document.getElementById('f_name').value.trim();
-  const recipientName = document.getElementById('f_recipient_name').value.trim();
-  const phone = document.getElementById('f_phone').value.trim();
-  const email = document.getElementById('f_email').value;
-  const date = document.getElementById('f_date').value;
-  const time = document.getElementById('f_time').value;
-  const ampm = document.getElementById('f_ampm').value;
-  const address = document.getElementById('f_address').value;
-  const city = document.getElementById('f_city').value;
-  const eventType = document.getElementById('f_event').value;
-  const guests = document.getElementById('f_guests').value;
-  const delivery = document.getElementById('f_delivery').value;
-  const notes = document.getElementById('f_notes').value;
-
-  const totalsByCurrency = cart.reduce((totals, item) => {
-    const currency = item.currency || 'CUP';
-    const packs = item.presentationSize ? (Number(item.presentationPacks)||Math.round(item.qty/item.presentationSize)) : item.qty;
-    totals[currency] = (totals[currency] || 0) + item.price * packs;
-    return totals;
-  }, {});
-  let msg = `Hola, deseo realizar el siguiente pedido en Fabi's Cake:%0A%0A*PRODUCTOS*%0A`;
-  cart.forEach(i=>{
-    const packs = Number(i.presentationPacks) || Math.round(i.qty / Number(i.presentationSize || 1));
-    const itemLabel = i.presentationSize
-      ? `${packs} ${packs===1?'paquete':'paquetes'} de ${i.presentationSize} unidades (${i.qty} unidades) de ${i.name}`
-      : `${i.qty}x ${i.name}`;
-    const lineTotal=i.price*(i.presentationSize?(Number(i.presentationPacks)||Math.round(i.qty/i.presentationSize)):i.qty);
-    msg += `${itemLabel} ............ ${encodeURIComponent(formatPrice(lineTotal, i.currency || 'CUP'))}%0A`;
-  });
-  msg += `%0A*TOTALES POR MONEDA*%0A`;
-  Object.entries(totalsByCurrency).forEach(([currency, total]) => {
-    msg += `Total ${currency}: ${encodeURIComponent(formatPrice(total, currency))}%0A`;
-  });
-  msg += `%0A`;
-  msg += `*DATOS DEL PEDIDO*%0A`;
-  msg += `Cliente que realiza el pedido: ${name}%0A`;
-  msg += `Persona que recibe el pedido: ${recipientName}%0A`;
-  msg += `Teléfono de contacto del comprador: ${phone}%0A`;
-  if(email) msg += `Correo del comprador: ${email}%0A`;
-  msg += `Fecha del evento: ${date}%0A`;
-  msg += `Hora: ${time} ${ampm}%0A`;
-  msg += `Tipo de evento: ${eventType}%0A`;
-  if(guests) msg += `Invitados: ${guests}%0A`;
-  msg += `Entrega: ${delivery}%0A`;
-  msg += `Dirección: ${address}, ${city}%0A`;
-  if(notes) msg += `Observaciones: ${notes}%0A`;
-  msg += `%0AEsperamos confirmación del pedido. Gracias.`;
-
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
-  cart = []; saveCart(); closeModal();
-  return false;
+  if(e) e.preventDefault();
+  return window.FabisOrderSystem ? window.FabisOrderSystem.submit(e) : false;
 }
 
 function quoteWA(productName){
@@ -487,7 +435,7 @@ window.FabisCakeCart = {
     const size=variant?Number(variant.presentationSize):0;
     const found=cart.find(i=>String(i.row)===String(p.row)&&i.unit==="cotizar"&&Number(i.presentationSize||0)===size);
     if(found){found.qty+=size||1;if(size)found.presentationPacks=(Number(found.presentationPacks)||1)+1;}
-    else cart.push({row:p.row,name:variant?(variant.presentationTitle||p.name):p.name,price:0,currency:p.currency||"CUP",unit:"cotizar",qty:size||1,img:p.img||"",icon:p.icon||"🎂",quoteOnly:true,...(variant?{presentationSize:size,presentationPacks:1}:{})});
+    else cart.push({row:p.row,name:variant?(variant.presentationTitle||p.name):p.name,price:0,currency:variant?(variant.presentationCurrency||p.currency||"CUP"):(p.currency||"CUP"),unit:"cotizar",qty:size||1,img:p.img||"",icon:p.icon||"🎂",quoteOnly:true,...(variant?{presentationSize:size,presentationPacks:1}:{})});
     saveCart();return true;
   },
   changeQty: (index, delta) => { changeQty(index, delta); },
