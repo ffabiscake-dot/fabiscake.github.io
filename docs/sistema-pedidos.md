@@ -1,0 +1,15 @@
+# Sistema de pedidos de Fabi's Cake
+
+## Integración actual
+- La sección **Agenda tu pedido** vive en la página principal y utiliza la colección de productos ya cargada desde Firestore mediante `products-loader.js`.
+- El selector de productos y el resumen utilizan el carrito existente de `app.js`; no crean una segunda fuente de catálogo ni convierten monedas.
+- Los productos con precio publicado se suman por moneda. Los productos marcados para cotizar y los importes de entrega sin configuración se muestran como pendientes de confirmación.
+- La confirmación prepara el mensaje y abre WhatsApp. El carrito se conserva después de abrir el enlace para evitar pérdida de datos.
+
+## Límite de persistencia detectado
+Las reglas actuales de `firestore.rules` permiten lectura pública y escritura administrativa solamente en `products` y `settings/currency`; la regla final deniega el resto de colecciones. Por tanto, el navegador no puede crear documentos de pedidos con la configuración vigente.
+
+No se ha debilitado esa regla ni se ha agregado escritura pública. Para guardar pedidos en Firestore se necesita un endpoint confiable (por ejemplo, Cloud Function/Cloud Run con validación, control anti-spam y reglas adecuadas) que escriba usando credenciales del entorno servidor. Nunca se debe incluir una clave privada o cuenta de servicio en JavaScript público.
+
+## Referencias de imágenes
+El flujo web no adjunta archivos al mensaje prellenado de WhatsApp. El formulario indica que el cliente puede enviar la imagen de referencia directamente en el chat después de abrirlo.

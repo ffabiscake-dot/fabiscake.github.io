@@ -225,7 +225,7 @@ function changeCatalogQty(row, delta){
   const current = Math.max(1, parseInt(input.value, 10) || 1);
   input.value = Math.max(1, current + delta);
 }
-function addToCart(row, explicitQty, presentation){
+function addToCart(row, explicitQty, presentation, options){
   const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
   if(!p||p.estado==="Agotado")return;
   const presentationSize=presentation&&Number(presentation.presentationSize)>0?Math.floor(Number(presentation.presentationSize)):0;
@@ -238,7 +238,7 @@ function addToCart(row, explicitQty, presentation){
   const existing=cart.find(i=>String(i.row)===String(p.row)&&Number(i.presentationSize||0)===presentationSize);
   if(existing){existing.qty+=qtyToAdd;if(presentationSize)existing.presentationPacks=(Number(existing.presentationPacks)||0)+presentationPacks;existing.name=itemName;existing.price=itemPrice;existing.currency=itemCurrency||"CUP";existing.img=p.img||existing.img||"";existing.icon=p.icon||existing.icon||"🎂";}
   else cart.push({row:p.row,name:itemName,price:itemPrice,currency:itemCurrency||"CUP",unit:presentationSize?"paquete":p.unit,qty:qtyToAdd,img:p.img||"",icon:p.icon||"🎂",...(presentationSize?{presentationSize,presentationPacks}:{})});
-  saveCart();openCart();
+  saveCart();if(!(options&&options.silent))openCart();
 }
 function changeQty(i, delta){
   const item = cart[i];
@@ -284,7 +284,7 @@ function renderCart(){
       <div class="ico">${media}</div>
       <div class="meta">
         <h4>${esc(i.name)}</h4>
-        <small>${formatPrice(i.price, i.currency || 'CUP')} ${i.presentationSize?'/ paquete':(i.unit==='unidad'?'c/u':'')}</small>
+        <small>${i.unit==='cotizar'?'Precio pendiente de cotización':formatPrice(i.price, i.currency || 'CUP')+' '+(i.presentationSize?'/ paquete':(i.unit==='unidad'?'c/u':''))}</small>
         ${i.presentationSize ? `<small class="cart-presentation">${Number(i.presentationPacks)||Math.round(i.qty/i.presentationSize)} ${(Number(i.presentationPacks)||Math.round(i.qty/i.presentationSize))===1?'paquete':'paquetes'} de ${i.presentationSize} unidades</small>` : ''}
         <div class="qty-ctrl">
           <button onclick="changeQty(${idx},-1)" aria-label="Restar ${i.presentationSize?'un paquete':'una unidad'}">−</button>
@@ -299,6 +299,7 @@ function renderCart(){
     try { sessionStorage.setItem('fc_cart', JSON.stringify(cart)); } catch(_) {}
   }
   const totalsByCurrency = cart.reduce((totals, item) => {
+    if(item.unit === 'cotizar') return totals;
     const currency = item.currency || 'CUP';
     const packs = item.presentationSize ? (Number(item.presentationPacks)||Math.round(item.qty/item.presentationSize)) : item.qty;
     totals[currency] = (totals[currency] || 0) + item.price * packs;
@@ -319,17 +320,16 @@ function closeCart(){ document.getElementById('cartDrawer').classList.remove('op
 
 /* ===================== MODAL DE PEDIDO ===================== */
 function openOrderModal(){
-  if(cart.length===0){ alert('Agrega al menos un producto al carrito antes de continuar.'); return; }
   closeCart();
-  document.getElementById('orderModal').classList.add('open');
-  document.getElementById('overlay').classList.add('open');
-  const today = new Date(); today.setDate(today.getDate()+3);
-  document.getElementById('f_date').min = today.toISOString().split('T')[0];
+  const section=document.getElementById('agenda-pedido');
+  if(section){section.scrollIntoView({behavior:'smooth',block:'start'});if(window.FabisOrderSystem)window.FabisOrderSystem.refresh();}
 }
-function closeModal(){ document.getElementById('orderModal').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+function closeModal(){ /* El formulario ahora forma parte de la página; no se abre ninguna ventana modal. */ }
 
 function sendOrder(e){
   e.preventDefault();
+  if(window.FabisOrderSystem)return window.FabisOrderSystem.submit(e);
+  return false;
   const name = document.getElementById('f_name').value.trim();
   const recipientName = document.getElementById('f_recipient_name').value.trim();
   const phone = document.getElementById('f_phone').value.trim();
@@ -474,3 +474,22 @@ function initFabWhatsapp(){
   fab.addEventListener('blur', hideTooltip);
   fab.addEventListener('mouseleave', hideTooltip);
 }
+
+
+/* ===================== PUENTE SEGURO PARA AGENDA DE PEDIDOS ===================== */
+window.FabisCakeCart = {
+  snapshot: () => cart.map(item => ({...item})),
+  add: (row, qty, presentation) => addToCart(row, qty, presentation, {silent:true}),
+  addQuote: (row) => {
+    const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
+    if(!p||p.estado==="Agotado")return false;
+    const found=cart.find(i=>String(i.row)===String(p.row)&&i.unit==="cotizar");
+    if(found)found.qty+=1;
+    else cart.push({row:p.row,name:p.name,price:0,currency:p.currency||"CUP",unit:"cotizar",qty:1,img:p.img||"",icon:p.icon||"🎂"});
+    saveCart();return true;
+  },
+  changeQty: (index, delta) => { changeQty(index, delta); },
+  remove: (index) => { removeItem(index); },
+  clear: () => { cart=[];saveCart(); },
+  product: (row) => (window.PRODUCTS||[]).find(x=>String(x.row)===String(row))||null
+};
