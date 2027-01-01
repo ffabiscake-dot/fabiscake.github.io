@@ -14,7 +14,7 @@
 //  - Un fallo al guardar la caché (localStorage lleno) ya no impide
 //    pintar el catálogo.
 // ============================================================
-import { db, collection, doc, onSnapshot, getDocsFromServer } from "./firebase-public.js";
+import { db, collection, doc, onSnapshot, getDocsFromServer } from "./firebase-public.js?v=2";
 import { isHiddenProduct, sortProducts } from "./products-model.js";
 
 const REFRESH_BROADCAST_KEY = "fabiscake_sync_refresh";
