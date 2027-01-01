@@ -6,7 +6,7 @@
 // ============================================================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import {
-  getFirestore,
+  initializeFirestore,
   collection,
   doc,
   onSnapshot,
@@ -16,5 +16,9 @@ import {
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
+// Evita que proxys o antivirus dejen bloqueadas las conexiones WebChannel.
+export const db = initializeFirestore(app, {
+  experimentalAutoDetectLongPolling: false,
+  experimentalForceLongPolling: true
+});
 export { collection, doc, onSnapshot, getDocsFromServer };
