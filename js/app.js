@@ -42,6 +42,7 @@ function saveCart(){ sessionStorage.setItem('fc_cart', JSON.stringify(cart)); re
 
 /* ===================== CARGA DEL CATÁLOGO ===================== */
 let catalogReady = false;
+window.FABIS_CATALOG_AUTHENTICATED = false;
 let catalogWatchdog = null;
 
 function esc(s){
@@ -67,9 +68,12 @@ function showCatalogLoading(){
 }
 function showCatalogError(errorCode){
   catalogReady = false;
+  window.FABIS_CATALOG_AUTHENTICATED = false;
   window.PRODUCTS = [];
   const el = document.getElementById('productGrid');
   if(!el) return;
+  renderCart();
+  if(window.FabisOrderSystem) window.FabisOrderSystem.refresh();
   const code = String(errorCode || '').trim().slice(0, 120);
   const detail = code
     ? '<p id="catalogErrorDetail" style="opacity:.65;font-size:12px;margin-top:8px">Código de diagnóstico: <code></code></p>'
@@ -88,6 +92,7 @@ function onCatalogData(detail){
   const currentRows = new Set(window.PRODUCTS.map(product => String(product.row)));
   cart = cart.filter(item => currentRows.has(String(item.row)));
   catalogReady = true;
+  window.FABIS_CATALOG_AUTHENTICATED = true;
   clearTimeout(catalogWatchdog);
   const src = detail && detail.source;
   setCatalogNotice('');
