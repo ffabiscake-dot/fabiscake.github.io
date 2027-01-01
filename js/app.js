@@ -541,7 +541,7 @@ function renderGallery(){
     try { fn(); } catch(error) { console.error('No se pudo inicializar ' + name + '.', error); }
   });
 
-  catalogWatchdog = setTimeout(catalogFallbackNow, 12000);
+  catalogWatchdog = setTimeout(catalogFallbackNow, 25000);
 })();
 
 
