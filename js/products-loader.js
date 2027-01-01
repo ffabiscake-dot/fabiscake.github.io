@@ -192,6 +192,7 @@ function startProductsListener() {
     }
     productsUnsubscribe = onSnapshot(
       collection(db, "products"),
+      { includeMetadataChanges: true },
       handleProductsSnapshot,
       handleProductsError
     );
@@ -232,7 +233,7 @@ window.fabiscakeBroadcastRefresh = function () {
 
 
 // Configuración pública de moneda: conserva tasas y moneda predeterminada para productos nuevos.
-onSnapshot(doc(db, "settings", "currency"), (snapshot) => {
+onSnapshot(doc(db, "settings", "currency"), { includeMetadataChanges: true }, (snapshot) => {
   if (snapshot.metadata && snapshot.metadata.fromCache) return;
   const settings = snapshot.exists() ? snapshot.data() : { displayCurrency: "CUP", usdRate: 0, eurRate: 0 };
   window.dispatchEvent(new CustomEvent("currency:ready", { detail: settings }));
