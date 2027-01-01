@@ -14,7 +14,7 @@
 //  - Un fallo al guardar la caché (localStorage lleno) ya no impide
 //    pintar el catálogo.
 // ============================================================
-import { db, collection, doc, onSnapshot } from "./firebase-public.js";
+import { db, collection, doc, onSnapshot, getDocsFromServer } from "./firebase-public.js";
 import { isHiddenProduct, sortProducts } from "./products-model.js";
 
 const REFRESH_BROADCAST_KEY = "fabiscake_sync_refresh";
@@ -184,20 +184,57 @@ function handleProductsError(error) {
   scheduleProductsRetry(error);
 }
 
-function startProductsListener() {
-  try {
-    if (productsUnsubscribe) {
-      try { productsUnsubscribe(); } catch (_) {}
-      productsUnsubscribe = null;
+let productsStartPromise = null;
+
+async function startProductsListener() {
+  if (productsStartPromise) return productsStartPromise;
+
+  productsStartPromise = (async () => {
+    try {
+      if (productsUnsubscribe) {
+        try { productsUnsubscribe(); } catch (_) {}
+        productsUnsubscribe = null;
+      }
+
+      // Primero exigir una lectura real del servidor. onSnapshot puede quedarse
+      // entregando solo metadata.fromCache=true cuando el dispositivo no logra
+      // alcanzar Firestore; en ese caso antes solo aparecía el mensaje genérico
+      // del watchdog y no se conocía el error que impedía abrir el catálogo.
+      let timeoutId = null;
+      let serverSnapshot;
+      try {
+        serverSnapshot = await Promise.race([
+          getDocsFromServer(collection(db, "products")),
+          new Promise((_, reject) => {
+            timeoutId = setTimeout(() => {
+              const error = new Error("Firestore no respondió a la lectura inicial en 10 segundos.");
+              error.code = "server-read-timeout";
+              reject(error);
+            }, 10000);
+          })
+        ]);
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+      }
+
+      handleProductsSnapshot(serverSnapshot);
+
+      // Tras confirmar el catálogo inicial, mantener la actualización en tiempo real.
+      productsUnsubscribe = onSnapshot(
+        collection(db, "products"),
+        { includeMetadataChanges: true },
+        handleProductsSnapshot,
+        handleProductsError
+      );
+    } catch (error) {
+      handleProductsError(error);
     }
-    productsUnsubscribe = onSnapshot(
-      collection(db, "products"),
-      { includeMetadataChanges: true },
-      handleProductsSnapshot,
-      handleProductsError
-    );
-  } catch (error) {
-    handleProductsError(error);
+  })();
+
+  try {
+    await productsStartPromise;
+  } finally {
+    productsStartPromise = null;
   }
 }
 
