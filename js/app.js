@@ -174,7 +174,7 @@ function renderProductCard(p){
          <button type="button" class="qty-step" onclick="changeCatalogQty('${p.row}', -1)" aria-label="Restar una unidad">−</button>
          <input type="number" min="1" step="1" value="1" id="qtyinput-${p.row}" class="qty-input" aria-label="Cantidad de ${name}">
          <button type="button" class="qty-step" onclick="changeCatalogQty('${p.row}', 1)" aria-label="Sumar una unidad">+</button>
-         <button type="button" class="add-btn" onclick="addToCart('${p.row}')"><span class="add-plus" aria-hidden="true">${cartIcon}</span><span class="add-label">Agregar</span></button>
+         <button type="button" class="add-btn" data-add-product="${esc(p.row)}"><span class="add-plus" aria-hidden="true">${cartIcon}</span><span class="add-label">Agregar</span></button>
        </div>`;
   return `<div class="card" data-product-row="${esc(p.row)}" tabindex="0" role="group" aria-label="Ver ficha de ${name}">
     ${media}
@@ -267,9 +267,9 @@ function changeCatalogQty(row, delta){
   input.value = Math.max(1, current + delta);
 }
 function addToCart(row, explicitQty, presentation, options){
-  if(!catalogReady) return;
+  if(!catalogReady || window.FABIS_CATALOG_AUTHENTICATED !== true) return false;
   const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
-  if(!p||p.estado==="Agotado")return;
+  if(!p||p.estado==="Agotado")return false;
   const presentationSize=presentation&&Number(presentation.presentationSize)>0?Math.floor(Number(presentation.presentationSize)):0;
   const presentationPacks=presentationSize?Math.max(1,Math.floor(Number(presentation.presentationPacks)||1)):0;
   let qtyToAdd=presentationSize?presentationSize*presentationPacks:(Number.isFinite(Number(explicitQty))&&Number(explicitQty)>0?Math.floor(Number(explicitQty)):1);
@@ -280,7 +280,36 @@ function addToCart(row, explicitQty, presentation, options){
   const existing=cart.find(i=>String(i.row)===String(p.row)&&Number(i.presentationSize||0)===presentationSize);
   if(existing){existing.qty+=qtyToAdd;if(presentationSize)existing.presentationPacks=(Number(existing.presentationPacks)||0)+presentationPacks;existing.name=itemName;existing.price=itemPrice;existing.currency=itemCurrency||"CUP";existing.img=p.img||existing.img||"";existing.icon=p.icon||existing.icon||"🎂";}
   else cart.push({row:p.row,name:itemName,price:itemPrice,currency:itemCurrency||"CUP",unit:presentationSize?"paquete":p.unit,qty:qtyToAdd,img:p.img||"",icon:p.icon||"🎂",...(presentationSize?{presentationSize,presentationPacks}:{})});
-  saveCart();if(!(options&&options.silent))openCart();
+  saveCart();
+  if(!(options&&options.silent)) openCart();
+  return true;
+}
+// Mantener una referencia pública estable: la ficha de producto y las tarjetas
+// del catálogo llaman exactamente a la misma función y actualizan el mismo carrito.
+window.addToCart = addToCart;
+
+function bindCatalogCartControls(){
+  const grid = document.getElementById('productGrid');
+  if(!grid || grid.dataset.cartControlsBound === 'true') return;
+  grid.dataset.cartControlsBound = 'true';
+  // Delegación en fase de captura: funciona también con tarjetas que se
+  // reconstruyen al filtrar/buscar y evita depender de onclick inline.
+  grid.addEventListener('click', (event) => {
+    const button = event.target && event.target.closest
+      ? event.target.closest('[data-add-product]')
+      : null;
+    if(!button || !grid.contains(button)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const row = button.getAttribute('data-add-product');
+    if(!catalogReady || window.FABIS_CATALOG_AUTHENTICATED !== true){
+      setCatalogNotice('Estamos conectando con el catálogo. Espera unos segundos y vuelve a intentarlo.');
+      return;
+    }
+    const added = addToCart(row);
+    if(added) setCatalogNotice('');
+    else setCatalogNotice('No se pudo agregar este producto. Comprueba que siga disponible.');
+  }, true);
 }
 function changeQty(i, delta){
   const item = cart[i];
@@ -488,6 +517,7 @@ function renderGallery(){
   });
 
   showCatalogLoading();
+  bindCatalogCartControls();
 
   let savedTheme = '';
   try { savedTheme = localStorage.getItem('fc_theme') || ''; } catch(error) {
