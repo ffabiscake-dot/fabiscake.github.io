@@ -58,6 +58,13 @@
     if (!itemsTarget || !totalsTarget) return;
 
     const items = cart();
+    if (window.FABIS_CATALOG_AUTHENTICATED !== true) {
+      itemsTarget.innerHTML = '<p class="order-empty">Esperando la confirmación de los precios actuales desde Firebase. No se puede confirmar el pedido mientras no haya conexión.</p>';
+      totalsTarget.innerHTML = "";
+      if (sendButton) sendButton.disabled = true;
+      return;
+    }
+
     if (!items.length) {
       itemsTarget.innerHTML = '<p class="order-empty">Tu carrito está vacío. Cierra esta ventana y agrega productos desde el catálogo.</p>';
       totalsTarget.innerHTML = "";
@@ -117,6 +124,10 @@
 
   function validateForm() {
     const form = $("orderPageForm");
+    if (window.FABIS_CATALOG_AUTHENTICATED !== true) {
+      $("orderFormStatus").textContent = "No podemos confirmar los precios actuales desde Firebase. Inténtalo nuevamente cuando se restablezca la conexión.";
+      return false;
+    }
     if (!cart().length) {
       $("orderFormStatus").textContent = "Tu carrito está vacío. Agrega al menos un producto antes de continuar.";
       return false;
