@@ -17,7 +17,6 @@
 import { db, collection, doc, onSnapshot } from "./firebase-public.js";
 import { isHiddenProduct, sortProducts } from "./products-model.js";
 
-const CACHE_KEY = "fabiscake_products_cache_v9"; // Nueva caché: precios proporcionales recalculados
 const REFRESH_BROADCAST_KEY = "fabiscake_sync_refresh";
 const BROADCAST_CHANNEL_NAME = "fabiscake_products_sync";
 
@@ -116,48 +115,6 @@ function dispatchProductsReady(products, fromCache, source) {
   window.dispatchEvent(new CustomEvent("products:ready", { detail: { products, fromCache, source } }));
 }
 
-// La caché es opcional: si no cabe en localStorage (las fotos van
-// incrustadas en base64) se guarda sin fotos, y si tampoco cabe, se omite.
-function saveCache(products) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(products));
-    return;
-  } catch (_) {}
-  try {
-    const slim = products.map((p) => ({ ...p, img: /^data:/.test(p.img) ? "" : p.img, imagenes: [] }));
-    localStorage.setItem(CACHE_KEY, JSON.stringify(slim));
-  } catch (_) {
-    console.warn("No se pudo guardar la caché local (almacenamiento lleno).");
-  }
-}
-
-function readCache() {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    const list = raw ? JSON.parse(raw) : null;
-    return Array.isArray(list) && list.length ? list : null;
-  } catch (_) {
-    return null;
-  }
-}
-
-
-try {
-  const obsoleteKeys = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key && key.startsWith("fabiscake_products_cache_") && key !== CACHE_KEY) obsoleteKeys.push(key);
-  }
-  obsoleteKeys.forEach(key => localStorage.removeItem(key));
-} catch (_) {}
-
-function useCachedProducts(source = "cache") {
-  const cached = readCache();
-  if (!cached || !cached.length) return false;
-  dispatchProductsReady(cached, true, source);
-  return true;
-}
-
 let productsUnsubscribe = null;
 let productsRetryTimer = null;
 let productsRetryDelay = 2000;
@@ -182,12 +139,9 @@ function scheduleProductsRetry(error) {
 
 function handleProductsSnapshot(snapshot) {
   try {
-    // Firestore puede emitir primero una instantánea local vacía antes de
-    // completar la lectura del servidor. No reemplazar con ella el catálogo guardado.
-    if (snapshot.metadata && snapshot.metadata.fromCache && snapshot.empty) {
-      useCachedProducts("cache");
-      return;
-    }
+    // Solo se aceptan datos confirmados por el servidor; la caché local
+    // de Firestore nunca puede publicar precios en el catálogo.
+    if (snapshot.metadata && snapshot.metadata.fromCache) return;
 
     const all = [];
     const invalidIds = [];
@@ -200,14 +154,11 @@ function handleProductsSnapshot(snapshot) {
       }
     });
 
-    // Si todos los documentos son inválidos, conservar la última copia útil.
+    // Si todos los documentos son inválidos, informar el error sin usar datos antiguos.
     if (snapshot.size > 0 && all.length === 0 && invalidIds.length) {
       console.error("Firestore devolvió documentos, pero ninguno pudo convertirse en producto.", invalidIds);
-      if (!useCachedProducts("cache")) {
-        window.dispatchEvent(new CustomEvent("products:error", {
-          detail: { error: "invalid-product-documents" }
-        }));
-      }
+      window.PRODUCTS = [];
+      window.dispatchEvent(new CustomEvent("products:error", { detail: { error: "invalid-product-documents" } }));
       return;
     }
 
@@ -215,34 +166,23 @@ function handleProductsSnapshot(snapshot) {
     if (invalidIds.length) {
       console.warn("Catálogo cargado parcialmente. Documentos omitidos:", invalidIds);
     }
-    saveCache(products);
     productsRetryDelay = 2000;
     dispatchProductsReady(products, !!(snapshot.metadata && snapshot.metadata.fromCache),
       snapshot.metadata && snapshot.metadata.fromCache ? "cache" : "firestore");
   } catch (error) {
     console.error("Error procesando la respuesta de Firestore:", error);
-    if (!useCachedProducts("cache")) {
-      window.dispatchEvent(new CustomEvent("products:error", {
-        detail: { error: error && (error.code || error.message) || "catalog-processing-error" }
-      }));
-    }
+    window.PRODUCTS = [];
+    window.dispatchEvent(new CustomEvent("products:error", { detail: { error: error && (error.code || error.message) || "catalog-processing-error" } }));
     scheduleProductsRetry(error);
   }
 }
 
 function handleProductsError(error) {
   console.error("Error leyendo Firestore:", error && error.code, error && error.message);
-  if (!useCachedProducts("cache")) {
-    window.dispatchEvent(new CustomEvent("products:error", {
-      detail: { error: error && (error.code || error.message) || "firestore-unavailable" }
-    }));
-  }
+  window.PRODUCTS = [];
+  window.dispatchEvent(new CustomEvent("products:error", { detail: { error: error && (error.code || error.message) || "firestore-unavailable" } }));
   scheduleProductsRetry(error);
 }
-
-// Mostrar la última copia local inmediatamente mientras Firestore conecta.
-// Firestore sigue siendo la fuente principal y sustituirá la caché al responder.
-useCachedProducts("cache");
 
 function startProductsListener() {
   try {
@@ -265,9 +205,10 @@ startProductsListener();
 // ============================================================
 // SINCRONIZACIÓN ENTRE PESTAÑAS (se conserva)
 // ============================================================
-function reloadFromCache(source) {
-  const cached = readCache();
-  if (cached) dispatchProductsReady(cached, true, source);
+function reloadFromCache() {
+  // Una señal entre pestañas nunca contiene datos de catálogo: solicitar
+  // una nueva lectura al servidor sin reutilizar precios locales.
+  startProductsListener();
 }
 
 if (broadcastChannel) {
@@ -292,6 +233,10 @@ window.fabiscakeBroadcastRefresh = function () {
 
 // Configuración pública de moneda: conserva tasas y moneda predeterminada para productos nuevos.
 onSnapshot(doc(db, "settings", "currency"), (snapshot) => {
+  if (snapshot.metadata && snapshot.metadata.fromCache) return;
   const settings = snapshot.exists() ? snapshot.data() : { displayCurrency: "CUP", usdRate: 0, eurRate: 0 };
   window.dispatchEvent(new CustomEvent("currency:ready", { detail: settings }));
-}, (error) => console.warn("No se pudo leer la configuración de moneda; se mantiene CUP.", error));
+}, (error) => {
+  console.error("No se pudo confirmar la configuración de moneda desde Firebase.", error);
+  window.dispatchEvent(new CustomEvent("currency:error", { detail: { error: error && error.code || "currency-unavailable" } }));
+});
