@@ -8,7 +8,7 @@
 //   - Página offline de fallback
 // ============================================================
 
-const CACHE_VERSION = "v38";
+const CACHE_VERSION = "v39";
 const CACHE_STATIC = `fabiscake-static-${CACHE_VERSION}`;
 const CACHE_PAGES  = `fabiscake-pages-${CACHE_VERSION}`;
 const CACHE_IMAGES = `fabiscake-images-${CACHE_VERSION}`;
@@ -88,13 +88,13 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (req.destination === "document" || req.headers.get("accept")?.includes("text/html")) {
-    event.respondWith(staleWhileRevalidate(req, CACHE_PAGES));
+    event.respondWith(networkFirstWithCacheFallback(req, CACHE_PAGES));
     return;
   }
 
   if (req.destination === "style" || req.destination === "script" || req.destination === "font" ||
       url.pathname.match(/\.(css|js|woff2?|ttf|eot)$/i)) {
-    event.respondWith(staleWhileRevalidate(req, CACHE_STATIC));
+    event.respondWith(networkFirstWithCacheFallback(req, CACHE_STATIC));
     return;
   }
 
@@ -135,6 +135,18 @@ async function cacheFirstWithFallback(request, cacheName) {
     }
     const offlineResponse = await caches.match("./offline.html");
     return offlineResponse || new Response("Sin conexión", { status: 503 });
+  }
+}
+
+async function networkFirstWithCacheFallback(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) await safeCachePut(cache, request, response);
+    return response;
+  } catch (_) {
+    const cached = await cache.match(request) || await caches.match(request);
+    return cached || new Response('Sin conexión', { status: 503 });
   }
 }
 
