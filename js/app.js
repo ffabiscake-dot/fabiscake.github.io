@@ -85,6 +85,8 @@ function showCatalogError(errorCode){
 function onCatalogData(detail){
   if(!detail || detail.source !== 'firestore' || !Array.isArray(detail.products)) return;
   window.PRODUCTS = detail.products;
+  const currentRows = new Set(window.PRODUCTS.map(product => String(product.row)));
+  cart = cart.filter(item => currentRows.has(String(item.row)));
   catalogReady = true;
   clearTimeout(catalogWatchdog);
   const src = detail && detail.source;
@@ -304,7 +306,7 @@ function renderCart(){
     if(p){
       const selectedVariant=i.presentationSize?(p.presentations||[]).find(v=>Number(v.units)===Number(i.presentationSize)):null;
       const updates=i.presentationSize
-        ? {...(selectedVariant?{name:i.quoteOnly?i.name:(selectedVariant.title||i.name),price:i.quoteOnly?0:(selectedVariant.price==null?i.price:Number(selectedVariant.price)),currency:selectedVariant.currency||i.currency||"CUP"}:{}),img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"}
+        ? {...(selectedVariant && selectedVariant.price != null && Number.isFinite(Number(selectedVariant.price)) ? {name:i.quoteOnly?i.name:(selectedVariant.title||i.name),price:i.quoteOnly?0:Number(selectedVariant.price),currency:selectedVariant.currency||i.currency||"CUP",unit:i.quoteOnly?"cotizar":"paquete"} : {price:0,unit:"cotizar",quoteOnly:true}),img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"}
         : (i.quoteOnly ? {name:i.name,price:0,currency:i.currency||p.currency||"CUP",unit:"cotizar",img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"} : {name:p.name,price:p.price,currency:p.currency||"CUP",unit:p.unit,img:p.img||i.img||"",icon:p.icon||i.icon||"🎂"});
       for(const [key,value] of Object.entries(updates)){if(i[key]!==value){i[key]=value;cartUpdated=true;}}
     }
