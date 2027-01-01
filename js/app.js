@@ -35,10 +35,17 @@ const SERVICES = [
 ];
 
 /* ===================== ESTADO ===================== */
-let cart = JSON.parse(sessionStorage.getItem('fc_cart') || '[]');
+let cart = [];
+try {
+  const savedCart = JSON.parse(sessionStorage.getItem('fc_cart') || '[]');
+  cart = Array.isArray(savedCart) ? savedCart.filter(item => item && typeof item === 'object' && item.row != null) : [];
+} catch (error) {
+  console.warn('Se descartó un carrito local dañado para permitir cargar la tienda.', error);
+  try { sessionStorage.removeItem('fc_cart'); } catch (_) {}
+}
 let activeCat = 'all';
 
-function saveCart(){ sessionStorage.setItem('fc_cart', JSON.stringify(cart)); renderCart(); window.dispatchEvent(new Event('fc-cart-updated')); }
+function saveCart(){ try { sessionStorage.setItem('fc_cart', JSON.stringify(cart)); } catch(error) { console.warn('No se pudo guardar el carrito en esta sesión.', error); } renderCart(); window.dispatchEvent(new Event('fc-cart-updated')); }
 
 /* ===================== CARGA DEL CATÁLOGO ===================== */
 let catalogReady = false;
