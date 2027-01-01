@@ -66,6 +66,8 @@ function showCatalogLoading(){
   if(el) el.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:32px 0;opacity:.7">Cargando catálogo…</p>';
 }
 function showCatalogError(errorCode){
+  catalogReady = false;
+  window.PRODUCTS = [];
   const el = document.getElementById('productGrid');
   if(!el) return;
   const code = String(errorCode || '').trim().slice(0, 120);
@@ -81,39 +83,19 @@ function showCatalogError(errorCode){
   if(codeEl) codeEl.textContent = code;
 }
 function onCatalogData(detail){
-  if(detail && Array.isArray(detail.products)) window.PRODUCTS = detail.products;
+  if(!detail || detail.source !== 'firestore' || !Array.isArray(detail.products)) return;
+  window.PRODUCTS = detail.products;
   catalogReady = true;
   clearTimeout(catalogWatchdog);
   const src = detail && detail.source;
-  setCatalogNotice(
-    src === 'cache' ? 'Mostrando el último catálogo guardado en tu dispositivo; puede no estar actualizado.' : ''
-  );
+  setCatalogNotice('');
   renderPills();
   renderGrid();
   // Volver a dibujar el carrito con las imágenes recién cargadas.
   renderCart();
 }
-// Si Firestore falla, el loader intentará primero la caché local.
-// Si tampoco existe una copia local, se muestra el aviso de error.
 function catalogFallbackNow(){
-  if(catalogReady) return;
-  // Si products-loader.js no pudo importar Firebase/gstatic, usar la última
-  // copia local válida que dejó una visita anterior.
-  try {
-    const raw = localStorage.getItem('fabiscake_products_cache_v9');
-    const cached = raw ? JSON.parse(raw) : null;
-    if(Array.isArray(cached) && cached.some(p => p && typeof p === 'object' && p.row != null)){
-      onCatalogData({
-        products: cached.filter(p => p && typeof p === 'object' && p.row != null),
-        fromCache: true,
-        source: 'cache'
-      });
-      return;
-    }
-  } catch(error) {
-    console.warn('No se pudo recuperar el catálogo guardado localmente.', error);
-  }
-  showCatalogError('Firestore no respondió y este dispositivo no tiene una copia local del catálogo.');
+  if(!catalogReady) showCatalogError('Firebase no confirmó los precios actuales. Vuelve a intentarlo.');
 }
 
 /* ===================== RENDER CATÁLOGO ===================== */
@@ -270,6 +252,7 @@ function changeCatalogQty(row, delta){
   input.value = Math.max(1, current + delta);
 }
 function addToCart(row, explicitQty, presentation, options){
+  if(!catalogReady) return;
   const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
   if(!p||p.estado==="Agotado")return;
   const presentationSize=presentation&&Number(presentation.presentationSize)>0?Math.floor(Number(presentation.presentationSize)):0;
@@ -298,9 +281,16 @@ function changeQty(i, delta){
 function removeItem(i){ cart.splice(i,1); saveCart(); }
 
 function renderCart(){
-  document.getElementById('cartCount').textContent = cart.reduce((a,i)=>a+i.qty,0);
+  const count = document.getElementById('cartCount');
   const body = document.getElementById('cartBody');
   const foot = document.getElementById('cartFoot');
+  if(!catalogReady){
+    if(count) count.textContent = '—';
+    if(body) body.innerHTML = '<div class="empty-cart">Conectando con Firebase para verificar los precios…</div>';
+    if(foot) foot.innerHTML = '';
+    return;
+  }
+  count.textContent = cart.reduce((a,i)=>a+i.qty,0);
   if(cart.length===0){
     body.innerHTML = `<div class="empty-cart">🛒<br>Tu carrito está vacío.<br>Agrega productos del catálogo.</div>`;
     foot.innerHTML = '';
@@ -364,6 +354,7 @@ function closeCart(){ document.getElementById('cartDrawer').classList.remove('op
 
 /* ===================== MODAL DE PEDIDO ===================== */
 function openOrderModal(){
+  if(!catalogReady){ showCatalogError('Espera a que Firebase confirme los precios actuales antes de continuar.'); return; }
   closeCart();
   window.__orderModalReturnFocus=document.activeElement;
   const modal=document.getElementById('orderModal');
@@ -488,6 +479,7 @@ window.FabisCakeCart = {
   snapshot: () => cart.map(item => ({...item})),
   add: (row, qty, presentation) => addToCart(row, qty, presentation, {silent:true}),
   addQuote: (row, presentation) => {
+    if(!catalogReady) return false;
     const p=(window.PRODUCTS||[]).find(x=>String(x.row)===String(row));
     if(!p||p.estado==="Agotado")return false;
     const variant=presentation&&Number(presentation.presentationSize)>0?presentation:null;
