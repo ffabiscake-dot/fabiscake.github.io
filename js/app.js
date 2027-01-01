@@ -440,7 +440,7 @@ function renderGallery(){
   // Firestore (y de nuevo en cada cambio en tiempo real).
   showCatalogLoading();
   window.addEventListener('products:ready', (e) => onCatalogData(e.detail));
-  window.addEventListener('products:error', (e) => { if(!catalogReady) showCatalogError(e.detail && e.detail.error); });
+  window.addEventListener('products:error', (e) => showCatalogError(e.detail && e.detail.error));
   window.addEventListener('error', (e) => {
     if(!catalogReady && e.filename && /products-loader\.js|firebase-public\.js/.test(e.filename)) {
       showCatalogError('No se pudo cargar el módulo de Firebase. Comprueba la conexión a gstatic.com.');
