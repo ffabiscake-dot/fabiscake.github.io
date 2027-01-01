@@ -98,8 +98,9 @@ function onCatalogData(detail){
   setCatalogNotice('');
   renderPills();
   renderGrid();
-  // Volver a dibujar el carrito con las imágenes recién cargadas.
+  // Actualizar también el resumen si la ventana de pedido estaba abierta.
   renderCart();
+  if(window.FabisOrderSystem) window.FabisOrderSystem.refresh();
 }
 function catalogFallbackNow(){
   if(!catalogReady) showCatalogError('Firebase no confirmó los precios actuales. Vuelve a intentarlo.');
