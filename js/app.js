@@ -475,7 +475,7 @@ function renderGallery(){
   window.addEventListener('products:ready', (e) => onCatalogData(e.detail));
   window.addEventListener('products:error', (e) => showCatalogError(e.detail && e.detail.error));
   window.addEventListener('error', (e) => {
-    if(!catalogReady && e.filename && /products-loader\\.js|firebase-public\\.js/.test(e.filename)) {
+    if(!catalogReady && e.filename && (e.filename.includes('products-loader.js') || e.filename.includes('firebase-public.js'))) {
       showCatalogError('No se pudo cargar el módulo de Firebase. Comprueba la conexión a gstatic.com.');
     }
   });
@@ -512,7 +512,7 @@ function renderGallery(){
   });
 
   catalogWatchdog = setTimeout(catalogFallbackNow, 12000);
-})();;
+})();
 
 
 /* ===================== BOTÓN FLOTANTE WHATSAPP ===================== */
