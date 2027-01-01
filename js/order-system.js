@@ -233,14 +233,19 @@
     button.disabled = true;
     button.textContent = "Preparando pedido…";
 
-    const url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildMessage());
-    $("orderWhatsAppFallback").href = url;
-    $("orderWhatsAppFallback").hidden = false;
+    const url = "https://api.whatsapp.com/send?phone=" + WHATSAPP_NUMBER + "&text=" + encodeURIComponent(buildMessage());
+    const fallback = $("orderWhatsAppFallback");
+    fallback.href = url;
+    fallback.target = "_blank";
+    fallback.rel = "noopener noreferrer";
+    fallback.hidden = false;
 
-    const opened = window.open(url, "_blank");
+    // Abrir la conversación mediante el endpoint oficial de envío de WhatsApp.
+    // Se conserva el enlace visible como alternativa si el navegador bloquea la ventana.
+    const opened = window.open(url, "_blank", "noopener,noreferrer");
     $("orderFormStatus").textContent = opened
-      ? "Tu pedido está preparado en WhatsApp. El carrito se conserva."
-      : "El navegador bloqueó WhatsApp. Usa el enlace que aparece debajo para continuar. Tu carrito se conserva.";
+      ? "Abriendo la conversación de Fabi's Cake en WhatsApp. Si no se abre, utiliza el enlace de abajo. Tu carrito se conserva."
+      : "No se pudo abrir automáticamente. Pulsa el enlace de WhatsApp que aparece debajo para abrir la conversación con Fabi's Cake. Tu carrito se conserva.";
 
     button.disabled = false;
     button.textContent = "Volver a abrir WhatsApp";
