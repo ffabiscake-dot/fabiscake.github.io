@@ -406,11 +406,38 @@ function toggleTheme(){
   const body = document.body;
   const isDark = body.getAttribute('data-theme')==='dark';
   body.setAttribute('data-theme', isDark ? 'light' : 'dark');
-  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
-  localStorage.setItem('fc_theme', isDark ? 'light' : 'dark');
+  const button = document.getElementById('themeBtn');
+  if(button) button.textContent = isDark ? '🌙' : '☀️';
+  try { localStorage.setItem('fc_theme', isDark ? 'light' : 'dark'); } catch(error) {
+    console.warn('No se pudo guardar la preferencia visual.', error);
+  }
 }
-function toggleNav(){ document.getElementById('navLinks').classList.toggle('open'); }
-function closeNav(){ document.getElementById('navLinks').classList.remove('open'); }
+function toggleNav(){
+  const nav = document.getElementById('navLinks');
+  if(!nav) return;
+  const isOpen = !nav.classList.contains('open');
+  nav.classList.toggle('open', isOpen);
+  const backdrop = document.getElementById('navBackdrop');
+  if(backdrop) backdrop.classList.toggle('open', isOpen);
+  document.body.classList.toggle('nav-open', isOpen);
+  const burger = document.querySelector('.burger');
+  if(burger){
+    burger.setAttribute('aria-expanded', String(isOpen));
+    burger.style.display = isOpen ? 'none' : '';
+  }
+}
+function closeNav(){
+  const nav = document.getElementById('navLinks');
+  if(nav) nav.classList.remove('open');
+  const backdrop = document.getElementById('navBackdrop');
+  if(backdrop) backdrop.classList.remove('open');
+  document.body.classList.remove('nav-open');
+  const burger = document.querySelector('.burger');
+  if(burger){
+    burger.setAttribute('aria-expanded', 'false');
+    burger.style.display = '';
+  }
+}
 
 /* ===================== GALERÍA ===================== */
 function renderGallery(){
@@ -443,26 +470,49 @@ function renderGallery(){
 
 /* ===================== INIT ===================== */
 (function init(){
-  const savedTheme = localStorage.getItem('fc_theme');
-  if(savedTheme==='dark'){ document.body.setAttribute('data-theme','dark'); document.getElementById('themeBtn').textContent='☀️'; }
-  renderPills();
-  renderServices();
-  renderGallery();
-  renderCart();
-  initFabWhatsapp();
-
-  // El catálogo se pinta cuando products-loader.js entrega los productos de
-  // Firestore (y de nuevo en cada cambio en tiempo real).
-  showCatalogLoading();
+  // Registrar primero los eventos del catálogo para que ningún fallo de una
+  // sección secundaria o del almacenamiento local impida recibir los productos.
   window.addEventListener('products:ready', (e) => onCatalogData(e.detail));
   window.addEventListener('products:error', (e) => showCatalogError(e.detail && e.detail.error));
   window.addEventListener('error', (e) => {
-    if(!catalogReady && e.filename && /products-loader\.js|firebase-public\.js/.test(e.filename)) {
+    if(!catalogReady && e.filename && /products-loader\\.js|firebase-public\\.js/.test(e.filename)) {
       showCatalogError('No se pudo cargar el módulo de Firebase. Comprueba la conexión a gstatic.com.');
     }
   });
-  catalogWatchdog = setTimeout(catalogFallbackNow, 8000);
-})();
+  window.addEventListener('unhandledrejection', (e) => {
+    const reason = e && e.reason;
+    const code = reason && (reason.code || reason.message);
+    if(!catalogReady && code && /firestore|firebase|network|offline|failed to fetch|unavailable/i.test(String(code))) {
+      showCatalogError(String(code));
+    }
+  });
+
+  showCatalogLoading();
+
+  let savedTheme = '';
+  try { savedTheme = localStorage.getItem('fc_theme') || ''; } catch(error) {
+    console.warn('No se pudo leer la preferencia visual; se usará el tema predeterminado.', error);
+  }
+  if(savedTheme==='dark'){
+    document.body.setAttribute('data-theme','dark');
+    const themeButton = document.getElementById('themeBtn');
+    if(themeButton) themeButton.textContent='☀️';
+  }
+
+  // Inicializaciones independientes: un error visual no debe bloquear Firebase.
+  const initializers = [
+    ['categorías', renderPills],
+    ['servicios', renderServices],
+    ['galería', renderGallery],
+    ['carrito', renderCart],
+    ['WhatsApp flotante', initFabWhatsapp]
+  ];
+  initializers.forEach(([name, fn]) => {
+    try { fn(); } catch(error) { console.error('No se pudo inicializar ' + name + '.', error); }
+  });
+
+  catalogWatchdog = setTimeout(catalogFallbackNow, 12000);
+})();;
 
 
 /* ===================== BOTÓN FLOTANTE WHATSAPP ===================== */
