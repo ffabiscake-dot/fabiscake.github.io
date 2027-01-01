@@ -841,7 +841,7 @@ footer a:hover{color:var(--link);opacity:1;}
   body.nav-open header{z-index:120;}
   /* El botón hamburguesa debe desaparecer mientras el panel está abierto;
      el botón X del propio panel queda como único control de cierre. */
-  body.nav-open .burger{visibility:hidden;opacity:0;pointer-events:none;}
+  body.nav-open .burger{display:none !important;visibility:hidden;opacity:0;pointer-events:none;}
   .burger{display:flex;position:relative;z-index:122;}
   .hero{min-height:auto;padding:64px 20px 76px;background-position:75% center;}
   
